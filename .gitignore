@@ -1,0 +1,58 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# Model weights & Checkpoints (Big files)
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.bin
+*.safetensors
+*.index
+*.engine
+*.tflite
+*.part
+
+# Audio & Media files
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.m4a
+*.aac
+*.opus
+*.wma
+*.aiff
+*.webm
+*.mp4
+*.mkv
+
+# Large / Generated / Model Directories
+logs/
+rvc/models/
+assets/uvr_models/
+assets/audios/
+assets/datasets/
+assets/config.json
+.applio-update/
+
+# Temporary / OS / IDE files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.zip
+*.tar.gz
+*.exe
