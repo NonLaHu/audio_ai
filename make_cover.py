@@ -13,6 +13,9 @@ Pipeline:
    - Instrumental EQ: bass/lows (low, normal, high), treble/highs (low, normal, high).
 
 Usage:
+    # List all available models:
+    python make_cover.py --list-models
+
     # Full cover song:
     python make_cover.py -s "song.mp3" -m pekora
     python make_cover.py -s "song.mp3" -m fubuki -p 12
@@ -46,6 +49,76 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 LOGS_DIR = os.path.join(PROJECT_ROOT, "logs")
 AUDIO_DIR = os.path.join(PROJECT_ROOT, "assets", "audios")
 UVR_MODELS_DIR = os.path.join(PROJECT_ROOT, "assets", "uvr_models")
+
+
+def get_available_models():
+    """Returns a list of dicts describing all available models in logs/."""
+    models = []
+    if os.path.isdir(LOGS_DIR):
+        for root, dirs, files in os.walk(LOGS_DIR):
+            for f in files:
+                if f.endswith(".pth") and not f.startswith("G_") and not f.startswith("D_"):
+                    full_pth = os.path.join(root, f)
+                    model_name = os.path.splitext(f)[0]
+                    folder_name = os.path.basename(root)
+                    index_file = None
+                    for idx in os.listdir(root):
+                        if idx.endswith(".index") and "trained" not in idx:
+                            index_file = idx
+                            break
+                    size_mb = os.path.getsize(full_pth) / (1024 * 1024)
+                    models.append({
+                        "name": model_name,
+                        "folder": folder_name,
+                        "pth_path": full_pth,
+                        "size_mb": size_mb,
+                        "has_index": index_file is not None,
+                        "index_file": index_file or "(None)",
+                    })
+    models.sort(key=lambda x: x["name"].lower())
+    return models
+
+
+def print_available_models():
+    """Prints a formatted table of all available character and separation models."""
+    models = get_available_models()
+    print("=" * 82)
+    print("  AVAILABLE VOICE MODELS (RVC)")
+    print("=" * 82)
+    if not models:
+        print("  No models found in logs/ directory.")
+    else:
+        print(f"  {'#':<3} {'Model Name / Alias':<34} {'Size':<10} {'Index File':<28}")
+        print("  " + "-" * 78)
+        for i, m in enumerate(models, 1):
+            name_disp = m["name"]
+            if len(name_disp) > 33:
+                name_disp = name_disp[:30] + "..."
+            idx_disp = m["index_file"]
+            if len(idx_disp) > 27:
+                idx_disp = idx_disp[:24] + "..."
+            print(f"  {i:<3} {name_disp:<34} {m['size_mb']:>5.1f} MB   {idx_disp:<28}")
+
+    # Also list available UVR separation models
+    sep_models = []
+    if os.path.isdir(UVR_MODELS_DIR):
+        for f in sorted(os.listdir(UVR_MODELS_DIR)):
+            if f.endswith((".onnx", ".ckpt", ".pth")):
+                sz = os.path.getsize(os.path.join(UVR_MODELS_DIR, f)) / (1024 * 1024)
+                desc = "(Default: Best Vocals & Instrumental)" if "Inst_HQ" in f else "(Specialized Acapella Vocal Isolation)" if "Kim" in f else ""
+                sep_models.append((f, sz, desc))
+
+    if sep_models:
+        print("\n  AVAILABLE AUDIO SEPARATION MODELS (UVR5)")
+        print("  " + "-" * 78)
+        for i, (sm, sz, desc) in enumerate(sep_models, 1):
+            print(f"  {i:<3} {sm:<34} {sz:>5.1f} MB   {desc}")
+    print("=" * 82)
+    print("  Usage Examples:")
+    print("    ./make-cover.sh \"song.mp3\" pekora")
+    print("    ./make-cover.sh \"song.mp3\" fubuki +12")
+    print("    ./make-cover.sh \"song.mp3\" corpse -12")
+    print("=" * 82)
 
 
 def parse_level_or_db(val, default_db: float, presets: dict) -> float:
@@ -352,6 +425,9 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
+  # List all available character models:
+  python make_cover.py --list-models
+
   # 1. Standard AI Cover (Pekora):
   python make_cover.py -s "song.mp3" -m pekora
 
@@ -369,11 +445,17 @@ Examples:
         """,
     )
 
+    # Model Listing Option
     parser.add_argument(
-        "-s", "--song", required=True, help="Path to original song file (or filename in assets/audios/)"
+        "-l", "--list-models", "--list", action="store_true",
+        help="List all available character voice models and exit."
+    )
+
+    parser.add_argument(
+        "-s", "--song", default=None, help="Path to original song file (or filename in assets/audios/)"
     )
     parser.add_argument(
-        "-m", "--model", required=True, help="RVC model name (e.g. 'fubuki', 'pekora', 'corpse', 'miku') or path to .pth"
+        "-m", "--model", default=None, help="RVC model name (e.g. 'fubuki', 'pekora', 'corpse', 'miku') or path to .pth"
     )
     parser.add_argument(
         "-p", "--pitch", type=int, default=0, help="Pitch shift in semitones (-24 to +24). Default: 0 (+12 for male->female, -12 for female->male)"
@@ -431,6 +513,18 @@ Examples:
     )
 
     args = parser.parse_args()
+
+    # Handle model listing request
+    if args.list_models:
+        print_available_models()
+        return
+
+    # Check required arguments
+    if not args.song or not args.model:
+        parser.print_help()
+        print("\n")
+        print_available_models()
+        sys.exit(1)
 
     # Parse influence rates
     index_rate = parse_influence_rate(args.influence, 0.75)
