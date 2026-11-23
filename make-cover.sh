@@ -11,21 +11,45 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# Check for model listing commands
+# Check for utility commands
 if [ "$1" = "--list-models" ] || [ "$1" = "-l" ] || [ "$1" = "--list" ] || [ "$1" = "list" ] || [ "$1" = "models" ]; then
     exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" --list-models
+fi
+
+if [ "$1" = "--compress-all" ] || [ "$1" = "compress-all" ]; then
+    shift
+    exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" --compress-all "$@"
+fi
+
+if [ "$1" = "--compress" ] || [ "$1" = "compress" ]; then
+    shift
+    exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" --compress "$@"
+fi
+
+if [ "$1" = "--clean-all-stems" ] || [ "$1" = "clean-stems" ] || [ "$1" = "--clean-stems" ] && [ -z "$2" ]; then
+    exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" --clean-all-stems
 fi
 
 if [ -z "$1" ] || [ -z "$2" ]; then
     echo "Usage: $0 <song_file> <model_name> [pitch_shift] [additional_options...]"
     echo "       $0 --list-models"
+    echo "       $0 --compress-all [--quality standard|compact|128k]"
+    echo "       $0 --compress <file> [--quality standard|compact|128k]"
+    echo "       $0 --clean-all-stems"
     echo ""
     echo "Arguments:"
     echo "  song_file        Path to input song (supports '~/Music/...', relative, or assets/audios/)"
     echo "  model_name       Target character (fubuki, pekora, corpse, miku, or path)"
     echo "  pitch_shift      (Optional) Semitones: +12 (male->female), -12 (female->male). Default: 0"
     echo ""
-    echo "Key Options:"
+    echo "Compression & Storage Options:"
+    echo "  -b, --quality    Compression preset: 'standard' (~190k VBR, ~50% smaller, default),"
+    echo "                   'compact' (~150k VBR, ~60% smaller), '128k', '192k', or 'high'/'320k'"
+    echo "  --clean-stems    Delete intermediate uncompressed WAV stems after cover is exported (~140MB/song)"
+    echo "  --compress-all   Batch recompress all existing MP3s in assets/audios/"
+    echo "  --clean-all-stems Clean all leftover intermediate WAV stems in assets/audios/ (saves 1+ GB)"
+    echo ""
+    echo "Key Musical Options:"
     echo "  -l, --list-models List all available character and separation models"
     echo "  --only-vocals    Only convert the vocals (Acapella output, skips mixing)"
     echo "  --influence      Target voice influence: low (0.35), mid (0.75), high (1.0)"
@@ -36,15 +60,15 @@ if [ -z "$1" ] || [ -z "$2" ]; then
     echo "  --skip-separation Skip separation if stems were already extracted"
     echo ""
     echo "Examples:"
-    echo "  # List all available models:"
-    echo "  $0 --list-models"
+    echo "  # Make full cover (automatically compressed with LAME VBR ~6MB and clean WAV stems):"
+    echo "  $0 'song.mp3' pekora +0 --clean-stems"
+    echo "  $0 'song.mp3' fubuki +12 --quality compact --clean-stems"
     echo ""
-    echo "  # Make a full cover:"
-    echo "  $0 'song.mp3' pekora"
-    echo "  $0 'song.mp3' fubuki +12"
+    echo "  # Recompress all existing covers:"
+    echo "  $0 --compress-all"
     echo ""
-    echo "  # Only convert vocals (Acapella mode):"
-    echo "  $0 'song.mp3' miku +10 --only-vocals"
+    echo "  # Free disk space (clean 1+ GB intermediate stems):"
+    echo "  $0 --clean-all-stems"
     echo ""
     # Print the live table of available models
     exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" --list-models

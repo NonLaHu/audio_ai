@@ -11,14 +11,29 @@ Pipeline:
 3. Mixes and balances the converted Vocals with the Instrumental:
    - Instrumental volume levels: low (-6dB), mid/normal (0dB), high (+3dB).
    - Instrumental EQ: bass/lows (low, normal, high), treble/highs (low, normal, high).
+4. MP3 Compression & Disk Space Optimization:
+   - Default: LAME VBR V2 (~190 kbps, Joint Stereo, ~50% size reduction with perceptual transparency).
+   - Compact: LAME VBR V4 (~150 kbps, ~60% size reduction).
+   - High: 320 kbps CBR (original uncompressed format).
+   - Recompress existing files: --compress-all or --compress <file>
+   - Clean heavy WAV stems: --clean-stems or --clean-all-stems
 
 Usage:
     # List all available models:
     python make_cover.py --list-models
 
-    # Full cover song:
+    # Full cover song (automatically compressed to ~6MB with LAME VBR):
     python make_cover.py -s "song.mp3" -m pekora
     python make_cover.py -s "song.mp3" -m fubuki -p 12
+
+    # High compression (~5MB compact mode) and clean heavy intermediate WAV stems:
+    python make_cover.py -s "song.mp3" -m miku --quality compact --clean-stems
+
+    # Recompress all existing covers in assets/audios/:
+    python make_cover.py --compress-all
+
+    # Clean all intermediate WAV files in assets/audios/ (saves 1+ GB):
+    python make_cover.py --clean-all-stems
 
     # Only convert vocals (acapella, no instrumental mix):
     python make_cover.py -s "song.mp3" -m miku --only-vocals
@@ -367,6 +382,179 @@ def apply_audio_eq(audio_path: str, bass_db: float = 0.0, treble_db: float = 0.0
     return out_path
 
 
+def export_audio(
+    segment,
+    output_path: str,
+    export_format: str = "mp3",
+    bitrate: str = "standard",
+):
+    """
+    Exports AudioSegment to target file with optimized compression.
+    Supports MP3 VBR presets:
+      - 'standard' / 'normal' / 'v2' (Default: LAME VBR V2, ~190 kbps, Joint Stereo, ~50% size reduction)
+      - 'compact' / 'small' / 'v4' (LAME VBR V4, ~150 kbps, ~60% size reduction)
+      - 'high' / '320k' (CBR 320 kbps uncompressed maximum)
+      - Numeric bitrates ('128k', '192k', '256k') or VBR levels ('v0', 'v2', 'v4').
+    """
+    fmt = export_format.lower().strip()
+    if fmt == "mp3":
+        b = str(bitrate).lower().strip()
+        if b in ("high", "max", "320k", "320"):
+            segment.export(output_path, format="mp3", bitrate="320k")
+        elif b in ("compact", "small", "v4", "compressed"):
+            segment.export(
+                output_path,
+                format="mp3",
+                parameters=["-q:a", "4", "-joint_stereo", "1"],
+            )
+        elif b in ("128k", "128"):
+            segment.export(output_path, format="mp3", bitrate="128k")
+        elif b in ("192k", "192"):
+            segment.export(output_path, format="mp3", bitrate="192k")
+        elif b in ("256k", "256"):
+            segment.export(output_path, format="mp3", bitrate="256k")
+        elif b.startswith("v") and b[1:].isdigit():
+            segment.export(
+                output_path,
+                format="mp3",
+                parameters=["-q:a", b[1:], "-joint_stereo", "1"],
+            )
+        elif b.endswith("k") and b[:-1].isdigit():
+            segment.export(output_path, format="mp3", bitrate=b)
+        else:
+            # Default: 'standard' / 'normal' / 'vbr' / 'v2' -> LAME VBR V2 (~190 kbps)
+            segment.export(
+                output_path,
+                format="mp3",
+                parameters=["-q:a", "2", "-joint_stereo", "1"],
+            )
+    else:
+        segment.export(output_path, format=fmt)
+
+
+def compress_mp3_file(filepath: str, quality: str = "standard", backup: bool = False) -> tuple[float, float]:
+    """
+    Compresses an audio file to MP3 using LAME VBR / CBR via FFmpeg.
+    Returns (orig_size_mb, new_size_mb).
+    """
+    clean_path = resolve_audio_file(filepath)
+    orig_size = os.path.getsize(clean_path)
+    tmp_out = clean_path + ".compressed.mp3"
+
+    q = str(quality).lower().strip()
+    if q in ("high", "max", "320k", "320"):
+        enc_args = ["-codec:a", "libmp3lame", "-b:a", "320k"]
+    elif q in ("compact", "small", "v4", "compressed"):
+        enc_args = ["-codec:a", "libmp3lame", "-q:a", "4", "-joint_stereo", "1"]
+    elif q in ("128k", "128"):
+        enc_args = ["-codec:a", "libmp3lame", "-b:a", "128k"]
+    elif q in ("192k", "192"):
+        enc_args = ["-codec:a", "libmp3lame", "-b:a", "192k"]
+    elif q in ("256k", "256"):
+        enc_args = ["-codec:a", "libmp3lame", "-b:a", "256k"]
+    elif q.startswith("v") and q[1:].isdigit():
+        enc_args = ["-codec:a", "libmp3lame", "-q:a", q[1:], "-joint_stereo", "1"]
+    elif q.endswith("k") and q[:-1].isdigit():
+        enc_args = ["-codec:a", "libmp3lame", "-b:a", q]
+    else:
+        # Default: standard / normal / vbr -> LAME VBR V2
+        enc_args = ["-codec:a", "libmp3lame", "-q:a", "2", "-joint_stereo", "1"]
+
+    cmd = ["ffmpeg", "-y", "-i", clean_path] + enc_args + [tmp_out]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        if os.path.exists(tmp_out):
+            os.remove(tmp_out)
+        raise RuntimeError(f"FFmpeg compression failed: {res.stderr}")
+
+    new_size = os.path.getsize(tmp_out)
+    if backup:
+        bak_file = clean_path + ".bak"
+        os.replace(clean_path, bak_file)
+        os.replace(tmp_out, clean_path)
+    else:
+        os.replace(tmp_out, clean_path)
+
+    return orig_size / (1024 * 1024), new_size / (1024 * 1024)
+
+
+def compress_all_covers(target_dir: str = AUDIO_DIR, quality: str = "standard"):
+    """Compresses all MP3 files in target_dir and reports total space saved."""
+    if not os.path.isdir(target_dir):
+        print(f"Directory {target_dir} does not exist.")
+        return
+
+    mp3_files = sorted([f for f in os.listdir(target_dir) if f.endswith(".mp3")])
+    if not mp3_files:
+        print(f"No MP3 files found in {target_dir}.")
+        return
+
+    print("=" * 72)
+    print(f"  BATCH MP3 COMPRESSION (Target Quality: {quality.upper()})")
+    print(f"  Method: LAME MP3 with Mid/Side Joint Stereo & Perceptual Coding")
+    print(f"  Directory: {target_dir}")
+    print("=" * 72)
+    print(f"  {'Filename':<38} {'Original':<10} {'Compressed':<12} {'Saved':<10}")
+    print("  " + "-" * 68)
+
+    total_orig = 0.0
+    total_new = 0.0
+
+    for fname in mp3_files:
+        fpath = os.path.join(target_dir, fname)
+        try:
+            orig_mb, new_mb = compress_mp3_file(fpath, quality=quality)
+            total_orig += orig_mb
+            total_new += new_mb
+            saved_pct = (1.0 - (new_mb / orig_mb)) * 100.0 if orig_mb > 0 else 0
+            disp_name = fname if len(fname) <= 37 else fname[:34] + "..."
+            print(f"  {disp_name:<38} {orig_mb:>5.2f} MB   {new_mb:>5.2f} MB   -{saved_pct:>4.1f}%")
+        except Exception as e:
+            print(f"  {fname:<38} ERROR: {e}")
+
+    total_saved = total_orig - total_new
+    saved_pct_total = (total_saved / total_orig) * 100.0 if total_orig > 0 else 0
+    print("=" * 72)
+    print(f"  Original Total Size:   {total_orig:>6.2f} MB")
+    print(f"  Compressed Total Size: {total_new:>6.2f} MB")
+    print(f"  Total Disk Space Saved:{total_saved:>6.2f} MB (-{saved_pct_total:.1f}%)")
+    print("=" * 72)
+
+
+def clean_all_stems(target_dir: str = AUDIO_DIR):
+    """Scans and removes intermediate *(Vocals)*.wav and *(Instrumental)*.wav files in target_dir."""
+    if not os.path.isdir(target_dir):
+        print(f"Directory {target_dir} does not exist.")
+        return
+
+    wav_stems = []
+    for f in os.listdir(target_dir):
+        if f.endswith(".wav") and ("(Vocals)" in f or "(Instrumental)" in f or "_Vocals_" in f):
+            wav_stems.append(os.path.join(target_dir, f))
+
+    if not wav_stems:
+        print(f"No intermediate WAV stem files found in {target_dir}.")
+        return
+
+    total_bytes = sum(os.path.getsize(p) for p in wav_stems)
+    total_mb = total_bytes / (1024 * 1024)
+
+    print("=" * 72)
+    print(f"  CLEAN INTERMEDIATE WAV STEMS")
+    print(f"  Found {len(wav_stems)} stem files totaling {total_mb:.1f} MB ({total_mb/1024:.2f} GB)")
+    print("=" * 72)
+    for p in sorted(wav_stems):
+        sz = os.path.getsize(p) / (1024 * 1024)
+        print(f"  [-] Deleting {os.path.basename(p)} ({sz:.1f} MB)")
+        try:
+            os.remove(p)
+        except OSError as e:
+            print(f"      Error: {e}")
+    print("=" * 72)
+    print(f"  [+] Successfully freed {total_mb:.1f} MB ({total_mb/1024:.2f} GB)!")
+    print("=" * 72)
+
+
 def mix_audio(
     converted_vocals_path: str,
     instrumental_path: str,
@@ -376,6 +564,7 @@ def mix_audio(
     inst_bass_db: float = 0.0,
     inst_treble_db: float = 0.0,
     export_format: str = "mp3",
+    bitrate: str = "standard",
 ):
     """
     Mixes the converted vocals and original instrumental into a single master audio track.
@@ -415,7 +604,7 @@ def mix_audio(
     master = master.overlay(instrumental).overlay(vocals)
 
     os.makedirs(os.path.dirname(final_output_path), exist_ok=True)
-    master.export(final_output_path, format=export_format.lower(), bitrate="320k")
+    export_audio(master, final_output_path, export_format=export_format, bitrate=bitrate)
     return final_output_path
 
 
@@ -509,6 +698,26 @@ Examples:
         "--format", default="mp3", choices=["mp3", "wav", "flac"], help="Output format of the final cover song. Default: mp3"
     )
     parser.add_argument(
+        "-b", "--bitrate", "--quality", default="standard",
+        help="MP3 compression preset or bitrate: 'standard' (LAME VBR V2, ~190 kbps, ~50%% size reduction), 'compact' (LAME VBR V4, ~150 kbps, ~60%% size reduction), 'high'/'320k' (CBR 320 kbps), or explicit bitrate ('128k', '192k', '256k'). Default: standard"
+    )
+    parser.add_argument(
+        "--clean-stems", action="store_true",
+        help="Automatically delete intermediate heavy uncompressed WAV stems after cover creation to save disk space (~140MB/song)."
+    )
+    parser.add_argument(
+        "--clean-all-stems", action="store_true",
+        help="Clean all leftover intermediate WAV stem files in assets/audios/ and exit (frees 1+ GB)."
+    )
+    parser.add_argument(
+        "--compress", nargs="?", const="", default=None,
+        help="Compress an existing audio file using target quality (e.g. --compress path/to/song.mp3 --quality compact)."
+    )
+    parser.add_argument(
+        "--compress-all", action="store_true",
+        help="Compress all existing MP3 files in assets/audios/ using target quality and exit."
+    )
+    parser.add_argument(
         "--skip-separation", action="store_true", help="Skip UVR separation if vocals and instrumental already exist in output folder"
     )
 
@@ -517,6 +726,27 @@ Examples:
     # Handle model listing request
     if args.list_models:
         print_available_models()
+        return
+
+    # Handle batch cleanup of stems
+    if args.clean_all_stems:
+        clean_all_stems(args.output_dir)
+        return
+
+    # Handle batch compression of existing MP3s
+    if args.compress_all:
+        compress_all_covers(args.output_dir, quality=args.bitrate)
+        return
+
+    # Handle single file compression
+    if args.compress is not None:
+        target = args.compress if args.compress else args.song
+        if not target:
+            print("Error: Please provide a file to compress with --compress <filepath>.")
+            sys.exit(1)
+        orig_mb, new_mb = compress_mp3_file(target, quality=args.bitrate)
+        pct = (1.0 - (new_mb / orig_mb)) * 100.0 if orig_mb > 0 else 0
+        print(f"[+] Compressed {target}: {orig_mb:.2f} MB -> {new_mb:.2f} MB (-{pct:.1f}%)")
         return
 
     # Check required arguments
@@ -556,6 +786,9 @@ Examples:
     print(f"  Pitch Shift:    {args.pitch:+d} semitones")
     print(f"  Voice Influence: {index_rate:.2f} ({args.influence})")
     print(f"  Volume Envelope: {volume_envelope:.2f} ({args.volume_envelope})")
+    print(f"  Output Format:  {args.format.upper()} (bitrate/quality: {args.bitrate})")
+    if args.clean_stems:
+        print(f"  Stem Cleanup:   Enabled (deleting intermediate WAV stems after export)")
 
     if args.only_vocals:
         print(f"  Output Mode:    ONLY VOCAL CONVERSION (Acapella)")
@@ -615,15 +848,30 @@ Examples:
         if args.format.lower() != "wav":
             from pydub import AudioSegment
             v_seg = AudioSegment.from_file(converted_vocals)
-            v_seg.export(final_vocal_file, format=args.format.lower(), bitrate="320k")
+            export_audio(v_seg, final_vocal_file, export_format=args.format, bitrate=args.bitrate)
         else:
             final_vocal_file = converted_vocals
 
         total_time = time.time() - t0
+        final_sz = os.path.getsize(final_vocal_file) / (1024 * 1024)
         print("\n" + "=" * 65)
         print(f"  ALL DONE! Converted Vocals Only (Acapella) in {total_time:.1f}s")
-        print(f"  Acapella Vocal Track: {final_vocal_file}")
+        print(f"  Acapella Vocal Track: {final_vocal_file} ({final_sz:.2f} MB)")
         print("=" * 65)
+
+        if args.clean_stems:
+            print("\n[*] Cleaning intermediate stem WAV files (--clean-stems)...")
+            cleaned_bytes = 0
+            stems_to_clean = [f for f in [converted_vocals, vocals_file, inst_file] if f and os.path.isfile(f) and f != final_vocal_file]
+            for s_file in stems_to_clean:
+                try:
+                    sz = os.path.getsize(s_file)
+                    os.remove(s_file)
+                    cleaned_bytes += sz
+                    print(f"  [-] Deleted: {os.path.basename(s_file)} ({sz / (1024*1024):.1f} MB)")
+                except OSError as e:
+                    print(f"  [!] Could not delete {s_file}: {e}")
+            print(f"  [+] Cleaned {cleaned_bytes / (1024*1024):.1f} MB of intermediate audio stems.")
         return
 
     # Step 3: Mixing
@@ -641,14 +889,30 @@ Examples:
         inst_bass_db=inst_bass_db,
         inst_treble_db=inst_treble_db,
         export_format=args.format,
+        bitrate=args.bitrate,
     )
     print(f"  [+] Mixing completed in {time.time() - m_start:.1f}s")
 
     total_time = time.time() - t0
+    final_sz = os.path.getsize(final_cover_file) / (1024 * 1024)
     print("\n" + "=" * 65)
     print(f"  ALL DONE! Finished entire cover creation in {total_time:.1f}s")
-    print(f"  Master Cover Song: {final_cover_file}")
+    print(f"  Master Cover Song: {final_cover_file} ({final_sz:.2f} MB)")
     print("=" * 65)
+
+    if args.clean_stems:
+        print("\n[*] Cleaning intermediate stem WAV files (--clean-stems)...")
+        cleaned_bytes = 0
+        stems_to_clean = [f for f in [converted_vocals, vocals_file, inst_file] if f and os.path.isfile(f) and f != final_cover_file]
+        for s_file in stems_to_clean:
+            try:
+                sz = os.path.getsize(s_file)
+                os.remove(s_file)
+                cleaned_bytes += sz
+                print(f"  [-] Deleted: {os.path.basename(s_file)} ({sz / (1024*1024):.1f} MB)")
+            except OSError as e:
+                print(f"  [!] Could not delete {s_file}: {e}")
+        print(f"  [+] Cleaned {cleaned_bytes / (1024*1024):.1f} MB of intermediate audio stems.")
 
 
 if __name__ == "__main__":
