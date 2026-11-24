@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="theme-cream">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -11,62 +11,194 @@
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            brand: {
-              50: '#f5f3ff',
-              100: '#ede9fe',
-              200: '#ddd6fe',
-              300: '#c4b5fd',
-              400: '#a78bfa',
-              500: '#8b5cf6',
-              600: '#7c3aed',
-              700: '#6d28d9',
-              800: '#5b21b6',
-              900: '#4c1d95',
-              950: '#2e1065',
-            },
-            surface: {
-              700: '#282834',
-              750: '#22222d',
-              800: '#1c1c24',
-              850: '#16161c',
-              900: '#101015',
-              950: '#0a0a0d'
-            }
-          },
-          boxShadow: {
-            'glow-brand': '0 0 25px -5px rgba(124, 58, 237, 0.4)',
-            'glow-red': '0 0 25px -5px rgba(239, 68, 68, 0.4)',
+          borderRadius: {
+            'clay': '1.25rem',
+            'clay-lg': '1.75rem',
           }
         }
       }
     }
   </script>
   <style>
-    /* Mobile-optimized smooth scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #101015; }
-    ::-webkit-scrollbar-thumb { background: #282834; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f50; }
-
-    /* Touch manipulation for responsive snappy tapping */
-    button, input, select, textarea {
-      touch-action: manipulation;
+    /* =========================================================================
+       CLAYMORPHISM & 3 SWITCHABLE THEMES
+       Theme 1: theme-cream   (Warm Cream / Latte Clay)
+       Theme 2: theme-pastel  (Studio Pastel / Lavender Slate)
+       Theme 3: theme-dark    (Midnight Clay / Charcoal Dough)
+       ========================================================================= */
+    :root, [data-theme="theme-cream"] {
+      --bg-body: #f3efe6;
+      --bg-surface: #faf7f0;
+      --bg-surface-elevated: #ffffff;
+      --bg-surface-inset: #ebe4d5;
+      --text-main: #2d2924;
+      --text-muted: #7c7467;
+      --clay-border: rgba(206, 196, 180, 0.75);
+      --clay-shadow-out: 8px 8px 18px #d5cdbf, -8px -8px 18px #ffffff;
+      --clay-shadow-out-sm: 4px 4px 10px #d5cdbf, -4px -4px 10px #ffffff;
+      --clay-shadow-inset: inset 3px 3px 6px #d3cbc0, inset -3px -3px 6px #ffffff;
+      --clay-shadow-inset-sm: inset 2px 2px 4px #d3cbc0, inset -2px -2px 4px #ffffff;
+      --accent: #c86446;
+      --accent-hover: #b45538;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(200, 100, 70, 0.15);
+      --header-bg: rgba(250, 247, 240, 0.92);
+      --audio-filter: invert(0);
     }
 
+    [data-theme="theme-pastel"] {
+      --bg-body: #e6eaf3;
+      --bg-surface: #eff3fa;
+      --bg-surface-elevated: #ffffff;
+      --bg-surface-inset: #dce3f0;
+      --text-main: #20263a;
+      --text-muted: #646e8c;
+      --clay-border: rgba(195, 205, 225, 0.75);
+      --clay-shadow-out: 8px 8px 18px #c2cbe0, -8px -8px 18px #ffffff;
+      --clay-shadow-out-sm: 4px 4px 10px #c2cbe0, -4px -4px 10px #ffffff;
+      --clay-shadow-inset: inset 3px 3px 6px #c2cbe0, inset -3px -3px 6px #ffffff;
+      --clay-shadow-inset-sm: inset 2px 2px 4px #c2cbe0, inset -2px -2px 4px #ffffff;
+      --accent: #5e66de;
+      --accent-hover: #4d55cb;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(94, 102, 222, 0.15);
+      --header-bg: rgba(239, 243, 250, 0.92);
+      --audio-filter: invert(0);
+    }
+
+    [data-theme="theme-dark"] {
+      --bg-body: #14151b;
+      --bg-surface: #1e202a;
+      --bg-surface-elevated: #262936;
+      --bg-surface-inset: #161720;
+      --text-main: #f0f2f8;
+      --text-muted: #8b92a7;
+      --clay-border: rgba(45, 49, 65, 0.9);
+      --clay-shadow-out: 8px 8px 18px #0d0e12, -8px -8px 18px #272a37;
+      --clay-shadow-out-sm: 4px 4px 10px #0d0e12, -4px -4px 10px #272a37;
+      --clay-shadow-inset: inset 3px 3px 6px #0d0e12, inset -3px -3px 6px #272a37;
+      --clay-shadow-inset-sm: inset 2px 2px 4px #0d0e12, inset -2px -2px 4px #272a37;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(139, 92, 246, 0.2);
+      --header-bg: rgba(30, 32, 42, 0.92);
+      --audio-filter: invert(0.88) hue-rotate(180deg);
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Claymorphic Containers */
+    .clay-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--clay-border);
+      border-radius: 1.5rem;
+      box-shadow: var(--clay-shadow-out), inset 1px 1px 2px rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .clay-inset {
+      background-color: var(--bg-surface-inset);
+      border: 1px solid var(--clay-border);
+      border-radius: 1.15rem;
+      box-shadow: var(--clay-shadow-inset);
+    }
+
+    .clay-btn {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--clay-border);
+      border-radius: 1rem;
+      box-shadow: var(--clay-shadow-out-sm), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
+      font-weight: 600;
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      touch-action: manipulation;
+    }
+    .clay-btn:hover {
+      transform: translateY(-1px);
+    }
+    .clay-btn:active, .clay-btn-active {
+      box-shadow: var(--clay-shadow-inset-sm);
+      transform: translateY(1px);
+    }
+
+    .clay-btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 1rem;
+      box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(255, 255, 255, 0.35);
+      font-weight: 700;
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      touch-action: manipulation;
+    }
+    .clay-btn-accent:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .clay-btn-accent:active {
+      transform: translateY(1px);
+      box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Claymorphic Range Sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+      width: 100%;
+    }
+    input[type=range]:focus {
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 10px;
+      cursor: pointer;
+      background: var(--bg-surface-inset);
+      border-radius: 8px;
+      box-shadow: var(--clay-shadow-inset-sm);
+      border: 1px solid var(--clay-border);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      -webkit-appearance: none;
+      margin-top: -6px;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.3), inset 1px 1px 2px rgba(255,255,255,0.5);
+      border: 2px solid #ffffff;
+      transition: transform 0.1s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    /* Claymorphic Audio Player */
+    audio {
+      filter: var(--audio-filter);
+      border-radius: 0.75rem;
+    }
+
+    /* Pulse animation for microphone */
     @keyframes pulse-ring {
-      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
-      70% { transform: scale(1.03); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
-      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
     .recording-pulse {
       animation: pulse-ring 1.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
     }
 
-    /* Soundwave bars animation */
+    /* Soundwave bars */
     @keyframes soundwave {
       0%, 100% { height: 6px; }
-      50% { height: 24px; }
+      50% { height: 22px; }
     }
     .wave-bar-1 { animation: soundwave 0.8s infinite ease-in-out; }
     .wave-bar-2 { animation: soundwave 1.1s infinite ease-in-out 0.2s; }
@@ -74,294 +206,360 @@
     .wave-bar-4 { animation: soundwave 1.2s infinite ease-in-out 0.1s; }
     .wave-bar-5 { animation: soundwave 0.9s infinite ease-in-out 0.3s; }
 
-    /* Custom audio player styling for mobile */
-    audio {
-      filter: invert(0.88) hue-rotate(180deg) saturate(1.2);
-    }
+    /* Custom smooth scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-surface-inset); }
+    ::-webkit-scrollbar-thumb { background: var(--clay-border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
   </style>
 </head>
-<body class="bg-surface-950 text-gray-100 min-h-screen flex flex-col font-sans antialiased pb-28 md:pb-12 selection:bg-brand-600 selection:text-white">
+<body class="min-h-screen flex flex-col font-sans antialiased pb-28 md:pb-12">
 
-  <!-- TOAST NOTIFICATION CONTAINER (Positioned below header to avoid occluding buttons) -->
-  <div id="toastContainer" class="fixed top-16 right-3 sm:right-6 left-3 sm:left-auto sm:w-80 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-84 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
-  <!-- TOP HEADER NAVBAR -->
-  <header class="bg-surface-900/95 backdrop-blur-md border-b border-gray-800/80 sticky top-0 z-40 px-3 sm:px-6 py-2.5 shadow-lg">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+  <!-- TOP HEADER NAVBAR (Claymorphic) -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 py-3 border-b border-[var(--clay-border)] backdrop-blur-md" style="background-color: var(--header-bg);">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
       
-      <!-- Brand & Mobile Menu Trigger -->
-      <div class="flex items-center space-x-2.5">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-md shadow-brand-500/20 shrink-0">
-          <span class="text-lg sm:text-xl">🎙️</span>
+      <!-- Brand & View Switcher -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shadow-md" style="background-color: var(--accent); color: var(--accent-text);">
+          🎙️
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-bold text-white tracking-wide flex items-center space-x-1.5">
+          <h1 class="text-sm sm:text-base font-bold tracking-wide flex items-center space-x-1.5">
             <span>Meme Studio</span>
-            <span class="text-[10px] bg-brand-500/20 text-brand-300 font-semibold px-1.5 py-0.5 rounded-full border border-brand-500/30">v2.0</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">Clay v2.1</span>
           </h1>
-          <p class="text-[10px] sm:text-xs text-gray-400 hidden xs:block truncate max-w-[150px] sm:max-w-none">Multi-Character Dialogue & Acting Workstation</p>
+          <p class="text-[10px] sm:text-xs text-[var(--text-muted)] hidden xs:block">Multi-Character Dialogue & Audio Workstation</p>
         </div>
       </div>
 
-      <!-- Desktop Header Controls -->
-      <div class="hidden lg:flex items-center space-x-2.5">
-        <!-- Load Script Selector -->
-        <div class="flex items-center space-x-1.5 bg-surface-950/80 px-2.5 py-1.5 rounded-xl border border-gray-800">
-          <span class="text-xs text-gray-400">📂</span>
-          <select id="projectSelect" onchange="onProjectSelectChange()" class="bg-transparent text-xs font-medium text-gray-200 focus:outline-none max-w-[180px] cursor-pointer">
-            <option value="">Load Script...</option>
-          </select>
+      <!-- Center App Views Switcher -->
+      <div class="hidden md:flex items-center p-1 clay-inset rounded-2xl">
+        <button id="tabBtnStudio" onclick="switchView('studio')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 clay-btn-active" style="background-color: var(--bg-surface);">
+          <span>🎬</span>
+          <span>Dialogue Studio</span>
+        </button>
+        <button id="tabBtnLibrary" onclick="switchView('library')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition text-[var(--text-muted)] hover:text-[var(--text-main)] flex items-center space-x-1.5">
+          <span>🎧</span>
+          <span>Test Audio Library</span>
+        </button>
+      </div>
+
+      <!-- Right Header Actions & Theme Picker -->
+      <div class="flex items-center space-x-2">
+        
+        <!-- Theme Switcher Pill (3 Clay Themes) -->
+        <div class="flex items-center p-1 clay-inset rounded-2xl" title="Change Visual Clay Theme">
+          <button onclick="setTheme('theme-cream')" id="themeBtn_cream" class="px-2 py-1 text-xs rounded-xl transition" title="Warm Cream Theme">☕</button>
+          <button onclick="setTheme('theme-pastel')" id="themeBtn_pastel" class="px-2 py-1 text-xs rounded-xl transition" title="Studio Pastel Theme">🌸</button>
+          <button onclick="setTheme('theme-dark')" id="themeBtn_dark" class="px-2 py-1 text-xs rounded-xl transition" title="Midnight Clay Theme">🌙</button>
         </div>
 
-        <button onclick="openJsonModal()" class="px-3 py-1.5 text-xs font-semibold bg-surface-800 hover:bg-surface-700 active:scale-95 text-gray-200 rounded-xl border border-gray-700/60 transition flex items-center space-x-1.5">
-          <span>📝</span>
-          <span>Edit JSON</span>
+        <!-- Script Explorer Button -->
+        <button onclick="openScriptExplorerModal()" class="clay-btn px-3 py-2 text-xs font-semibold flex items-center space-x-1.5 active:scale-95">
+          <span>📂</span>
+          <span class="hidden sm:inline">Browse Scripts</span>
         </button>
 
-        <button onclick="saveProjectJson()" class="px-3 py-1.5 text-xs font-semibold bg-surface-800 hover:bg-surface-700 active:scale-95 text-gray-200 rounded-xl border border-gray-700/60 transition flex items-center space-x-1.5">
-          <span>💾</span>
-          <span>Save JSON</span>
-        </button>
-
-        <button id="btnGenerateAll" onclick="generateAll()" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 active:scale-95 text-white rounded-xl shadow-lg shadow-brand-600/30 transition flex items-center space-x-1.5">
+        <!-- Generate All Trigger -->
+        <button onclick="generateAll()" class="clay-btn-accent px-4 py-2 text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5 shadow-md active:scale-95">
           <span>⚡</span>
           <span>Generate All</span>
         </button>
-      </div>
 
-      <!-- Mobile / Tablet Action Bar -->
-      <div class="flex lg:hidden items-center space-x-1.5">
-        <button onclick="toggleMobileMenu()" class="p-2 text-gray-300 hover:text-white bg-surface-800/80 border border-gray-750 rounded-xl active:scale-95 transition">
-          <span id="mobileMenuIcon" class="text-base">⚙️</span>
-        </button>
-        <button onclick="generateAll()" class="px-3 py-2 text-xs font-bold bg-gradient-to-r from-brand-600 to-indigo-600 active:scale-95 text-white rounded-xl shadow-md shadow-brand-600/30 flex items-center space-x-1">
-          <span>⚡</span>
-          <span class="hidden sm:inline">Generate All</span>
-        </button>
       </div>
-
     </div>
 
-    <!-- Mobile Collapsible Menu Drawer -->
-    <div id="mobileMenuDrawer" class="hidden lg:hidden border-t border-gray-800/80 mt-2.5 pt-3 pb-1 space-y-2.5">
-      <div class="flex items-center space-x-2 bg-surface-950 p-2 rounded-xl border border-gray-800">
-        <span class="text-xs text-gray-400">📂 Script:</span>
-        <select id="projectSelectMobile" onchange="onMobileProjectSelectChange()" class="bg-transparent text-xs text-gray-200 focus:outline-none flex-1">
-          <option value="">Load Script...</option>
-        </select>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="openJsonModal()" class="w-full py-2 text-xs font-medium bg-surface-800 hover:bg-surface-750 text-gray-200 rounded-xl border border-gray-750 flex items-center justify-center space-x-1.5 active:scale-95 transition">
-          <span>📝</span>
-          <span>Raw JSON</span>
-        </button>
-        <button onclick="saveProjectJson()" class="w-full py-2 text-xs font-medium bg-surface-800 hover:bg-surface-750 text-gray-200 rounded-xl border border-gray-750 flex items-center justify-center space-x-1.5 active:scale-95 transition">
-          <span>💾</span>
-          <span>Save Script</span>
-        </button>
-      </div>
+    <!-- Mobile View Bar -->
+    <div class="flex md:hidden mt-2.5 pt-2 border-t border-[var(--clay-border)] items-center justify-around text-xs">
+      <button onclick="switchView('studio')" id="mobTabBtnStudio" class="font-bold py-1 px-3 rounded-xl" style="background-color: var(--accent-soft); color: var(--accent);">
+        🎬 Dialogue Studio
+      </button>
+      <button onclick="switchView('library')" id="mobTabBtnLibrary" class="font-medium text-[var(--text-muted)] py-1 px-3 rounded-xl">
+        🎧 Test Audio Library
+      </button>
+      <button onclick="openScriptExplorerModal()" class="font-medium text-[var(--text-muted)] py-1 px-3 rounded-xl">
+        📂 Scripts
+      </button>
     </div>
   </header>
 
-  <!-- MAIN APP CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-5">
 
-    <!-- PROJECT & CAST SETUP (COLLAPSIBLE CARD) -->
-    <section class="bg-surface-900 border border-gray-800/90 rounded-2xl shadow-xl overflow-hidden transition-all duration-300">
-      
-      <!-- Accordion Header -->
-      <div onclick="toggleSetupSection()" class="flex items-center justify-between p-3.5 sm:p-5 cursor-pointer bg-surface-900 hover:bg-surface-850/60 select-none transition border-b border-gray-800/60">
-        <div class="flex items-center space-x-2.5">
-          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-800 flex items-center justify-center text-sm">
-            ⚙️
+    <!-- =========================================================================
+         VIEW 1: DIALOGUE STUDIO
+         ========================================================================= -->
+    <div id="viewStudio" class="space-y-5">
+
+      <!-- PROJECT & CAST SETUP (Claymorphic Collapsible Card) -->
+      <section class="clay-card p-4 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-[var(--clay-border)] pb-3">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-xl">⚙️</span>
+            <div>
+              <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider">Project &amp; Cast Setup</h2>
+              <p class="text-[11px] text-[var(--text-muted)]">Character PNG avatars, quality preset, and pause duration</p>
+            </div>
           </div>
-          <div>
-            <h2 class="text-xs sm:text-sm font-bold text-gray-200 uppercase tracking-wider flex items-center space-x-2">
-              <span>Project &amp; Cast Setup</span>
-              <span id="castCountBadge" class="text-[10px] font-normal bg-brand-600/20 text-brand-300 px-2 py-0.5 rounded-full border border-brand-500/30">2 Chars</span>
-            </h2>
-            <p class="text-[10px] sm:text-xs text-gray-400">Folder names, audio quality, and character voice assignments</p>
-          </div>
-        </div>
-
-        <button type="button" class="text-xs font-semibold text-brand-400 bg-brand-500/10 px-2.5 py-1 rounded-lg border border-brand-500/20 hover:bg-brand-500/20 transition flex items-center space-x-1">
-          <span id="setupToggleIcon">Hide Settings ▲</span>
-        </button>
-      </div>
-
-      <!-- Accordion Body -->
-      <div id="setupSectionBody" class="p-3.5 sm:p-5 space-y-5 bg-surface-900/60">
-        
-        <!-- Global Project Settings -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-surface-950 p-3 rounded-xl border border-gray-800/80">
-            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Project Name (Folder)</label>
-            <input type="text" id="cfgProjectName" value="test_project" onchange="state.project.project_name=this.value" class="w-full bg-surface-900 border border-gray-800 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-100 focus:border-brand-500 focus:outline-none">
-          </div>
-
-          <div class="bg-surface-950 p-3 rounded-xl border border-gray-800/80">
-            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">MP3 Quality Preset</label>
-            <select id="cfgQuality" onchange="state.project.quality=this.value" class="w-full bg-surface-900 border border-gray-800 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-100 focus:border-brand-500 focus:outline-none cursor-pointer">
-              <option value="standard" selected>Standard (~190k VBR - Recommended)</option>
-              <option value="compact">Compact (~150k VBR - Smallest Size)</option>
-              <option value="128k">128 kbps (CBR Streaming)</option>
-              <option value="320k">320 kbps (CBR Maximum Fidelity)</option>
-            </select>
-          </div>
-
-          <div class="bg-surface-950 p-3 rounded-xl border border-gray-800/80">
-            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Pause Between Lines (sec)</label>
-            <input type="number" step="0.1" id="cfgPauseBetween" value="0.5" onchange="state.project.pause_between=parseFloat(this.value)" class="w-full bg-surface-900 border border-gray-800 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-100 focus:border-brand-500 focus:outline-none">
-          </div>
-
-          <div class="bg-surface-950 p-3 rounded-xl border border-gray-800/80">
-            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Stitch Full Conversation?</label>
-            <select id="cfgCombine" onchange="state.project.combine=(this.value==='true')" class="w-full bg-surface-900 border border-gray-800 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-100 focus:border-brand-500 focus:outline-none cursor-pointer">
-              <option value="true" selected>Yes, export full conversation</option>
-              <option value="false">No, separate clips only</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Cast Members & Voice Assignment Cards -->
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center space-x-1.5">
-              <span>🎭 Cast Characters &amp; Voice Models</span>
-            </h3>
-            <button onclick="addCharacter()" class="px-3 py-1.5 text-xs font-semibold bg-brand-600/30 hover:bg-brand-600/50 text-brand-300 rounded-xl border border-brand-500/40 active:scale-95 transition flex items-center space-x-1">
-              <span>+</span>
-              <span>Add Character</span>
+          <div class="flex items-center space-x-2">
+            <button onclick="openJsonModal()" class="clay-btn px-3 py-1.5 text-xs">
+              📝 Raw JSON
+            </button>
+            <button onclick="saveProjectJson()" class="clay-btn px-3 py-1.5 text-xs">
+              💾 Save
+            </button>
+            <button onclick="toggleSetupSection()" class="clay-btn px-3 py-1.5 text-xs">
+              <span id="setupToggleIcon">Hide Settings ▲</span>
             </button>
           </div>
+        </div>
 
-          <div id="charactersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            <!-- Dynamically populated by JS -->
+        <div id="setupSectionBody" class="space-y-5">
+          <!-- Global Project Settings -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            
+            <!-- Project Name -->
+            <div class="clay-inset p-3.5 space-y-1.5">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Project Name</label>
+              <input type="text" id="cfgProjectName" value="test_project" onchange="state.project.project_name=this.value" class="w-full bg-transparent font-bold text-xs sm:text-sm text-[var(--text-main)] focus:outline-none">
+            </div>
+
+            <!-- MP3 Quality -->
+            <div class="clay-inset p-3.5 space-y-1.5">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Quality Preset</label>
+              <select id="cfgQuality" onchange="state.project.quality=this.value" class="w-full bg-transparent font-semibold text-xs sm:text-sm text-[var(--text-main)] focus:outline-none cursor-pointer">
+                <option value="standard" selected>Standard (~190k VBR)</option>
+                <option value="compact">Compact (~150k VBR)</option>
+                <option value="128k">128 kbps (CBR Streaming)</option>
+                <option value="320k">320 kbps (CBR Max Quality)</option>
+              </select>
+            </div>
+
+            <!-- Pause Between Lines (RANGE SLIDER) -->
+            <div class="clay-inset p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Pause Between Lines</label>
+                <span id="cfgPauseBetweenLabel" class="text-xs font-mono font-bold" style="color: var(--accent);">0.5s</span>
+              </div>
+              <input type="range" min="0" max="4" step="0.1" id="cfgPauseBetween" value="0.5" oninput="onPauseBetweenChange(this.value)">
+            </div>
+
+            <!-- Stitch Full Conversation -->
+            <div class="clay-inset p-3.5 space-y-1.5">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Stitch Master MP3?</label>
+              <select id="cfgCombine" onchange="state.project.combine=(this.value==='true')" class="w-full bg-transparent font-semibold text-xs sm:text-sm text-[var(--text-main)] focus:outline-none cursor-pointer">
+                <option value="true" selected>Yes, full dialogue MP3</option>
+                <option value="false">No, separate clips only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cast Characters Cards with PNG Avatars -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center space-x-1.5">
+                <span>🎭 Cast Characters &amp; PNG Profiles</span>
+              </h3>
+              <button onclick="addCharacter()" class="clay-btn px-3 py-1.5 text-xs text-[var(--accent)] font-bold">
+                + Add Character
+              </button>
+            </div>
+
+            <div id="charactersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIALOGUE SCRIPT STUDIO BOARD -->
+      <section class="space-y-4">
+        
+        <!-- Header Controls -->
+        <div class="clay-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold flex items-center space-x-2">
+              <span>🎬 Dialogue Script</span>
+              <span id="lineCountBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">0 lines</span>
+            </h2>
+            <p class="text-[11px] text-[var(--text-muted)]">TTS by default. Click Record or Upload to act out lines with natural emotion!</p>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button onclick="addLine()" class="clay-btn-accent px-4 py-2 text-xs font-bold flex items-center space-x-1.5 shadow">
+              <span>➕</span>
+              <span>Add Dialogue Line</span>
+            </button>
           </div>
         </div>
 
-      </div>
-    </section>
+        <!-- Dialogue Lines Container -->
+        <div id="linesContainer" class="space-y-3.5">
+          <!-- Rendered by JS -->
+        </div>
 
-    <!-- DIALOGUE SCRIPT STUDIO BOARD -->
-    <section class="space-y-4">
+        <!-- Add Line Bottom Trigger -->
+        <div class="pt-1">
+          <button onclick="addLine()" class="w-full py-4 clay-card border-2 border-dashed border-[var(--clay-border)] hover:border-[var(--accent)] text-xs sm:text-sm font-bold text-[var(--text-muted)] hover:text-[var(--accent)] flex items-center justify-center space-x-2 active:scale-[0.99] transition">
+            <span>➕</span>
+            <span>Add New Dialogue Line</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- MASTER AUDIO PLAYER CARD -->
+      <section id="masterPlayerCard" class="clay-card p-4 sm:p-6 space-y-3 hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-md shrink-0" style="background-color: var(--accent); color: var(--accent-text);">
+              🎧
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold flex items-center space-x-2">
+                <span id="masterTitle" class="truncate max-w-[200px] sm:max-w-xs">Full Dialogue</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full font-bold" style="background-color: var(--accent-soft); color: var(--accent);">Ready</span>
+              </h3>
+              <p id="masterMeta" class="text-[11px] text-[var(--text-muted)]">Duration: 0.0s | Size: 0.0 MB</p>
+            </div>
+          </div>
+
+          <div class="w-full md:flex-1 md:max-w-md">
+            <audio id="masterAudioPlayer" controls class="w-full h-10"></audio>
+          </div>
+
+          <div>
+            <a id="btnDownloadMaster" href="#" download class="clay-btn-accent px-4 py-2.5 text-xs font-bold flex items-center justify-center space-x-1.5 shadow">
+              <span>⬇️</span>
+              <span>Download Master MP3</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =========================================================================
+         VIEW 2: TEST AUDIO LIBRARY & FINISHED PROJECTS
+         ========================================================================= -->
+    <div id="viewLibrary" class="space-y-5 hidden">
       
-      <!-- Script Header Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-surface-900/60 p-3 sm:p-4 rounded-2xl border border-gray-800/60">
+      <!-- Library Top Banner -->
+      <div class="clay-card p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center space-x-2">
-            <span>🎬 Dialogue Script</span>
-            <span id="lineCountBadge" class="text-xs bg-brand-500/20 text-brand-300 px-2.5 py-0.5 rounded-full font-mono border border-brand-500/30">0 lines</span>
+          <h2 class="text-base sm:text-lg font-bold flex items-center space-x-2">
+            <span>🎧 Generated Audio Library</span>
+            <span id="libProjectCountBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">0 projects</span>
           </h2>
-          <p class="text-[11px] sm:text-xs text-gray-400">Choose between TTS or recording custom acting with real emotion per line in real-time.</p>
+          <p class="text-[11px] text-[var(--text-muted)]">Browse and listen to all completed full meme dialogues and clips saved in <code class="font-mono text-[var(--text-main)]">test/</code>.</p>
         </div>
 
         <div class="flex items-center space-x-2">
-          <button onclick="addLine()" class="w-full sm:w-auto px-3.5 py-2 text-xs font-bold bg-brand-600 hover:bg-brand-500 active:scale-95 text-white rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center space-x-1.5">
-            <span>➕</span>
-            <span>Add Dialogue Line</span>
+          <input type="text" id="libSearchInput" oninput="filterLibrary(this.value)" placeholder="Search project name..." class="clay-inset px-3 py-2 text-xs text-[var(--text-main)] focus:outline-none w-48 sm:w-64">
+          <button onclick="loadLibrary()" class="clay-btn px-3 py-2 text-xs flex items-center space-x-1">
+            <span>🔄</span>
+            <span>Refresh</span>
           </button>
         </div>
       </div>
 
-      <!-- Dialogue Lines List -->
-      <div id="linesContainer" class="space-y-3 sm:space-y-4">
+      <!-- Library Projects List -->
+      <div id="libraryContainer" class="space-y-4">
         <!-- Rendered by JS -->
       </div>
-
-      <!-- Bottom Add Line Button -->
-      <div class="pt-1">
-        <button onclick="addLine()" class="w-full py-4 border-2 border-dashed border-gray-800 hover:border-brand-500/50 hover:bg-brand-950/20 active:scale-[0.99] text-gray-400 hover:text-brand-300 rounded-2xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2">
-          <span>➕</span>
-          <span>Add New Dialogue Line</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- MASTER AUDIO PLAYER CARD (STICKY / EXPANDABLE) -->
-    <section id="masterPlayerCard" class="bg-gradient-to-br from-surface-900 via-surface-850 to-surface-900 border border-brand-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 hidden">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        
-        <div class="flex items-center space-x-3">
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-brand-500/30 shrink-0">
-            🎧
-          </div>
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white flex items-center space-x-2">
-              <span id="masterTitle" class="truncate max-w-[200px] sm:max-w-xs">Full Stitched Conversation</span>
-              <span class="text-[10px] bg-green-500/20 text-green-400 border border-green-500/30 px-2 py-0.5 rounded-full font-mono">Ready</span>
-            </h3>
-            <p id="masterMeta" class="text-[11px] text-gray-400">Duration: 0.0s | Size: 0.0 MB</p>
-          </div>
-        </div>
-
-        <div class="w-full md:flex-1 md:max-w-md">
-          <audio id="masterAudioPlayer" controls class="w-full h-10 rounded-xl bg-surface-950"></audio>
-        </div>
-
-        <div class="flex items-center space-x-2">
-          <a id="btnDownloadMaster" href="#" download class="w-full sm:w-auto px-4 py-2.5 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center justify-center space-x-1.5">
-            <span>⬇️</span>
-            <span>Download Master MP3</span>
-          </a>
-        </div>
-
-      </div>
-    </section>
+    </div>
 
   </main>
 
-  <!-- MOBILE FIXED BOTTOM ACTION BAR -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-900/95 backdrop-blur-lg border-t border-gray-800 px-3 py-2.5 shadow-2xl">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
-      <button onclick="addLine()" class="flex-1 py-2.5 px-3 bg-surface-800 hover:bg-surface-750 active:scale-95 text-gray-200 text-xs font-bold rounded-xl border border-gray-750 flex items-center justify-center space-x-1.5 shadow">
-        <span>➕</span>
-        <span>Add Line</span>
-      </button>
+  <!-- SCRIPT FOLDER EXPLORER MODAL (Folder-style clicking & searching) -->
+  <div id="scriptExplorerModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 hidden">
+    <div class="clay-card max-w-2xl w-full p-4 sm:p-6 flex flex-col max-h-[85vh] space-y-4 shadow-2xl">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-[var(--clay-border)] pb-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-xl">📂</span>
+          <h3 class="text-sm sm:text-base font-bold">Script Folder Explorer</h3>
+        </div>
+        <button onclick="closeScriptExplorerModal()" class="clay-btn w-8 h-8 flex items-center justify-center text-xs">✕</button>
+      </div>
 
-      <button id="mobileMasterJumpBtn" onclick="scrollToMasterPlayer()" class="py-2.5 px-3 bg-surface-800 hover:bg-surface-750 active:scale-95 text-brand-300 text-xs font-bold rounded-xl border border-brand-500/30 hidden flex items-center space-x-1">
-        <span>🎧</span>
-        <span>Master</span>
-      </button>
+      <!-- Search Input -->
+      <div class="clay-inset p-2.5 flex items-center space-x-2">
+        <span class="text-sm text-[var(--text-muted)]">🔍</span>
+        <input type="text" id="scriptSearchInput" oninput="onScriptSearchInput(this.value)" placeholder="Search scripts or character name..." class="w-full bg-transparent text-xs text-[var(--text-main)] focus:outline-none font-medium">
+      </div>
 
-      <button onclick="generateAll()" class="flex-1 py-2.5 px-3 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 active:scale-95 text-white text-xs font-bold rounded-xl shadow-lg shadow-brand-600/30 flex items-center justify-center space-x-1.5">
-        <span>⚡</span>
-        <span id="mobileGenerateText">Generate All</span>
-      </button>
+      <!-- Breadcrumbs Bar -->
+      <div id="scriptBreadcrumbs" class="flex items-center space-x-1.5 text-xs text-[var(--text-muted)]">
+        <!-- Dynamically populated -->
+      </div>
+
+      <!-- Folder & File Explorer List -->
+      <div id="scriptExplorerList" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-96">
+        <!-- Dynamically populated -->
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[var(--clay-border)] text-xs text-[var(--text-muted)]">
+        <span>Click any script to load it directly into the studio.</span>
+        <button onclick="closeScriptExplorerModal()" class="clay-btn px-4 py-2">Close</button>
+      </div>
     </div>
-  </nav>
+  </div>
 
   <!-- RAW JSON MODAL -->
-  <div id="jsonModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 hidden">
-    <div class="bg-surface-900 border border-gray-800 rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl flex flex-col max-h-[90vh]">
-      <div class="flex items-center justify-between border-b border-gray-800 pb-3 mb-3">
-        <h3 class="text-sm sm:text-base font-bold text-white flex items-center space-x-2">
-          <span>📝 Raw Project JSON</span>
-        </h3>
-        <button onclick="closeJsonModal()" class="text-gray-400 hover:text-white p-1 text-lg">✕</button>
+  <div id="jsonModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 hidden">
+    <div class="clay-card max-w-2xl w-full p-4 sm:p-6 flex flex-col max-h-[90vh] space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--clay-border)] pb-2.5">
+        <h3 class="text-sm sm:text-base font-bold">📝 Raw Project JSON</h3>
+        <button onclick="closeJsonModal()" class="clay-btn w-8 h-8 flex items-center justify-center text-xs">✕</button>
       </div>
-      <p class="text-[11px] sm:text-xs text-gray-400 mb-2">Paste or inspect your dialogue script JSON structure directly.</p>
-      <textarea id="jsonModalTextarea" spellcheck="false" class="flex-1 bg-surface-950 border border-gray-800 rounded-xl p-3 font-mono text-xs text-gray-300 focus:outline-none focus:border-brand-500 resize-none h-80 sm:h-96"></textarea>
-      
-      <div class="flex items-center justify-between space-x-3 mt-4 pt-3 border-t border-gray-800">
-        <button onclick="copyJsonToClipboard()" class="px-3 py-2 text-xs font-semibold text-gray-300 hover:text-white bg-surface-800 rounded-xl border border-gray-700 active:scale-95 transition">
-          📋 Copy JSON
-        </button>
+      <p class="text-[11px] text-[var(--text-muted)]">Inspect or paste project JSON structure directly.</p>
+      <textarea id="jsonModalTextarea" spellcheck="false" class="w-full clay-inset p-3 font-mono text-xs text-[var(--text-main)] focus:outline-none resize-none h-80"></textarea>
+      <div class="flex items-center justify-between pt-2 border-t border-[var(--clay-border)]">
+        <button onclick="copyJsonToClipboard()" class="clay-btn px-3 py-2 text-xs">📋 Copy</button>
         <div class="flex items-center space-x-2">
-          <button onclick="closeJsonModal()" class="px-3.5 py-2 text-xs text-gray-400 hover:text-white">Cancel</button>
-          <button onclick="applyJsonModal()" class="px-4 py-2 text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white rounded-xl shadow active:scale-95 transition">Apply JSON</button>
+          <button onclick="closeJsonModal()" class="clay-btn px-3 py-2 text-xs">Cancel</button>
+          <button onclick="applyJsonModal()" class="clay-btn-accent px-4 py-2 text-xs">Apply JSON</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- APPLICATION JAVASCRIPT -->
+  <!-- MOBILE FIXED BOTTOM ACTION BAR -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 px-3 py-2.5 border-t border-[var(--clay-border)] backdrop-blur-md" style="background-color: var(--header-bg);">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <button onclick="addLine()" class="flex-1 py-2.5 px-3 clay-btn text-xs font-bold flex items-center justify-center space-x-1.5">
+        <span>➕</span>
+        <span>Add Line</span>
+      </button>
+
+      <button onclick="openScriptExplorerModal()" class="py-2.5 px-3 clay-btn text-xs font-bold flex items-center space-x-1">
+        <span>📂</span>
+        <span>Scripts</span>
+      </button>
+
+      <button onclick="generateAll()" class="flex-1 py-2.5 px-3 clay-btn-accent text-xs font-bold flex items-center justify-center space-x-1.5">
+        <span>⚡</span>
+        <span>Generate All</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- APPLICATION SCRIPT -->
   <script>
     // Global Application State
     const state = {
+      theme: 'theme-cream',
+      activeView: 'studio',
       models: [],
       voices: [],
+      scriptsTree: { folders: {}, root_files: [] },
+      currentFolderNav: "jsons/1",
+      libraryProjects: [],
       project: {
         project_name: "test_project",
         output_dir: ".",
@@ -369,19 +567,19 @@
         pause_between: 0.5,
         quality: "standard",
         chars: [
-          { name: "miku", model: "HatsuneMikuOv2", pitch: 10, tts_voice: "en-US-AnaNeural", speed: "+0%", volume: 0.0 },
-          { name: "corpse", model: "CorpseHusband", pitch: -10, tts_voice: "en-US-ChristopherNeural", speed: "-5%", volume: 0.0 }
+          { name: "miku", model: "HatsuneMikuOv2", pitch: 10, tts_voice: "en-US-AnaNeural", speed: "+0%", volume: 0.0, avatar: "/api/avatar?file=miku.png" },
+          { name: "corpse", model: "CorpseHusband", pitch: -10, tts_voice: "en-US-ChristopherNeural", speed: "-5%", volume: 0.0, avatar: "/api/avatar?file=corpse.png" }
         ],
         script: [
-          { author: "miku", script: "Hello world! This is Miku in the new studio.", mode: "tts", pitch: 10, volume: 0.0, speed: "+0%", filter: "none", pause_after: 0.5 },
-          { author: "corpse", script: "And this is Corpse Husband on the other end.", mode: "tts", pitch: -10, volume: 0.0, speed: "-5%", filter: "none", pause_after: 0.5 }
+          { author: "miku", script: "Hello world! Welcome to the new Claymorphism studio.", mode: "tts", pitch: 10, volume: 0.0, speed: "+0%", filter: "none", pause_after: 0.5 },
+          { author: "corpse", script: "Everything has tactile depth, range sliders, and custom avatars now.", mode: "tts", pitch: -10, volume: 0.0, speed: "-5%", filter: "none", pause_after: 0.5 }
         ]
       },
-      currentRecordings: {}, // line_index -> { mediaRecorder, audioChunks, stream, timerInterval, elapsed }
-      expandedFx: {} // line_index -> boolean (whether tuning drawer is expanded)
+      currentRecordings: {},
+      expandedFx: {},
+      expandedClips: {}
     };
 
-    // Filter labels with helpful icons
     const filterOptions = [
       { id: "none", label: "Clean (None)" },
       { id: "telephone", label: "Telephone 📞" },
@@ -394,22 +592,61 @@
       { id: "muffled", label: "Muffled Wall 🪟" }
     ];
 
-    // Character color palettes for quick visual identification
-    const avatarGradients = [
-      "from-cyan-500 to-blue-600",
-      "from-purple-500 to-indigo-600",
-      "from-rose-500 to-pink-600",
-      "from-amber-500 to-orange-600",
-      "from-emerald-500 to-teal-600",
-      "from-fuchsia-500 to-purple-600"
-    ];
+    // Theme Management (3 Switchable Clay Themes)
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('meme_theme', theme);
+      updateThemeButtons();
+    }
 
-    function getCharGradient(charName) {
-      if (!charName) return avatarGradients[0];
-      let hash = 0;
-      for (let i = 0; i < charName.length; i++) hash = charName.charCodeAt(i) + ((hash << 5) - hash);
-      const index = Math.abs(hash) % avatarGradients.length;
-      return avatarGradients[index];
+    function updateThemeButtons() {
+      ['cream', 'pastel', 'dark'].forEach(t => {
+        const btn = document.getElementById(`themeBtn_${t}`);
+        if (btn) {
+          if (state.theme === `theme-${t}`) {
+            btn.classList.add('clay-btn-active');
+            btn.style.backgroundColor = 'var(--bg-surface)';
+            btn.style.boxShadow = 'var(--clay-shadow-inset-sm)';
+          } else {
+            btn.classList.remove('clay-btn-active');
+            btn.style.backgroundColor = 'transparent';
+            btn.style.boxShadow = 'none';
+          }
+        }
+      });
+    }
+
+    // View Switching: Studio vs Test Library
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const studioEl = document.getElementById('viewStudio');
+      const libraryEl = document.getElementById('viewLibrary');
+      const tabStudio = document.getElementById('tabBtnStudio');
+      const tabLibrary = document.getElementById('tabBtnLibrary');
+      const mobTabStudio = document.getElementById('mobTabBtnStudio');
+      const mobTabLibrary = document.getElementById('mobTabBtnLibrary');
+
+      if (viewName === 'studio') {
+        studioEl.classList.remove('hidden');
+        libraryEl.classList.add('hidden');
+        tabStudio.classList.add('clay-btn-active');
+        tabLibrary.classList.remove('clay-btn-active');
+        mobTabStudio.style.backgroundColor = 'var(--accent-soft)';
+        mobTabStudio.style.color = 'var(--accent)';
+        mobTabLibrary.style.backgroundColor = 'transparent';
+        mobTabLibrary.style.color = 'var(--text-muted)';
+      } else {
+        studioEl.classList.add('hidden');
+        libraryEl.classList.remove('hidden');
+        tabStudio.classList.remove('clay-btn-active');
+        tabLibrary.classList.add('clay-btn-active');
+        mobTabLibrary.style.backgroundColor = 'var(--accent-soft)';
+        mobTabLibrary.style.color = 'var(--accent)';
+        mobTabStudio.style.backgroundColor = 'transparent';
+        mobTabStudio.style.color = 'var(--text-muted)';
+        loadLibrary();
+      }
     }
 
     // Toast Notification System
@@ -417,40 +654,28 @@
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       
-      const colors = {
-        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-        error: 'bg-red-950/90 border-red-500/50 text-red-200',
-        info: 'bg-surface-800/95 border-brand-500/40 text-gray-200'
-      };
-
-      const icons = {
-        success: '✅',
-        error: '⚠️',
-        info: 'ℹ️'
-      };
-
-      toast.className = `p-3.5 rounded-xl border shadow-xl flex items-center space-x-2.5 text-xs font-semibold backdrop-blur-md pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      const icons = { success: '✅', error: '⚠️', info: 'ℹ️' };
+      toast.className = `clay-card p-3 rounded-2xl flex items-center space-x-2.5 text-xs font-semibold backdrop-blur-md pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 shadow-lg`;
       toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span class="flex-1">${message}</span>`;
       
       container.appendChild(toast);
-      
-      // Animate in
       requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
       });
 
-      // Animate out
       setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-2');
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
 
-    // Initialization
+    // Initializer
     async function init() {
+      const savedTheme = localStorage.getItem('meme_theme') || 'theme-cream';
+      setTheme(savedTheme);
       await loadModels();
       await loadVoices();
-      await loadProjectList();
+      await loadScriptsTree();
       renderAll();
     }
 
@@ -474,49 +699,153 @@
       }
     }
 
-    async function loadProjectList() {
+    // =========================================================================
+    // FOLDER-STYLE SCRIPT LOADING & SEARCH
+    // =========================================================================
+    async function loadScriptsTree(query = '') {
       try {
-        const res = await fetch('/api/projects');
+        const url = query ? `/api/scripts/tree?q=${encodeURIComponent(query)}` : '/api/scripts/tree';
+        const res = await fetch(url);
         const data = await res.json();
-        
-        const populate = (id) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.innerHTML = '<option value="">Load Script...</option>';
-          (data.projects || []).forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.path;
-            opt.textContent = p.name;
-            el.appendChild(opt);
-          });
-        };
-
-        populate('projectSelect');
-        populate('projectSelectMobile');
+        state.scriptsTree = data;
+        renderScriptExplorer();
       } catch (err) {
-        console.error('Failed to list projects:', err);
+        console.error('Failed to load scripts tree:', err);
       }
     }
 
-    async function onProjectSelectChange() {
-      const path = document.getElementById('projectSelect').value;
-      await loadProjectFromPath(path);
+    function openScriptExplorerModal() {
+      loadScriptsTree();
+      document.getElementById('scriptExplorerModal').classList.remove('hidden');
     }
 
-    async function onMobileProjectSelectChange() {
-      const path = document.getElementById('projectSelectMobile').value;
-      await loadProjectFromPath(path);
-      toggleMobileMenu();
+    function closeScriptExplorerModal() {
+      document.getElementById('scriptExplorerModal').classList.add('hidden');
     }
 
-    async function loadProjectFromPath(path) {
-      if (!path) return;
+    function onScriptSearchInput(val) {
+      loadScriptsTree(val);
+    }
+
+    function renderScriptExplorer() {
+      const container = document.getElementById('scriptExplorerList');
+      const breadcrumbs = document.getElementById('scriptBreadcrumbs');
+      const searchVal = document.getElementById('scriptSearchInput')?.value.trim();
+      container.innerHTML = '';
+
+      if (searchVal) {
+        // Flat search results mode
+        breadcrumbs.innerHTML = `<span>Search results for: "<strong>${searchVal}</strong>"</span>`;
+        let count = 0;
+
+        // Search in folders
+        Object.keys(state.scriptsTree.folders || {}).forEach(folderKey => {
+          const folderObj = state.scriptsTree.folders[folderKey];
+          (folderObj.files || []).forEach(file => {
+            count++;
+            container.appendChild(createScriptFileCard(file, folderObj.folder));
+          });
+        });
+
+        // Search in root
+        (state.scriptsTree.root_files || []).forEach(file => {
+          count++;
+          container.appendChild(createScriptFileCard(file, "root"));
+        });
+
+        if (count === 0) {
+          container.innerHTML = `<div class="clay-inset p-4 text-center text-xs text-[var(--text-muted)]">No scripts matched "${searchVal}".</div>`;
+        }
+        return;
+      }
+
+      // Folder navigation mode
+      const curFolder = state.currentFolderNav || "jsons/1";
+      breadcrumbs.innerHTML = `
+        <button onclick="navigateToFolder('root')" class="hover:underline font-bold">root</button>
+        <span>/</span>
+        <button onclick="navigateToFolder('jsons/1')" class="hover:underline font-bold">${curFolder}</button>
+      `;
+
+      if (curFolder === 'root') {
+        // Show folder entries
+        Object.keys(state.scriptsTree.folders || {}).forEach(folderKey => {
+          const folderObj = state.scriptsTree.folders[folderKey];
+          const card = document.createElement('div');
+          card.className = "clay-card p-3 flex items-center justify-between cursor-pointer hover:border-[var(--accent)] transition";
+          card.onclick = () => navigateToFolder(folderKey);
+          card.innerHTML = `
+            <div class="flex items-center space-x-2.5">
+              <span class="text-xl">📁</span>
+              <div>
+                <span class="text-xs font-bold">${folderObj.folder}</span>
+                <p class="text-[10px] text-[var(--text-muted)]">${(folderObj.files || []).length} scripts</p>
+              </div>
+            </div>
+            <span class="text-xs text-[var(--text-muted)]">Open ➔</span>
+          `;
+          container.appendChild(card);
+        });
+
+        // Show root files
+        (state.scriptsTree.root_files || []).forEach(file => {
+          container.appendChild(createScriptFileCard(file, "root"));
+        });
+      } else {
+        // Inside a folder (e.g. jsons/1)
+        const folderObj = state.scriptsTree.folders[curFolder];
+        if (!folderObj || !(folderObj.files || []).length) {
+          container.innerHTML = `<div class="clay-inset p-4 text-center text-xs text-[var(--text-muted)]">This folder is empty.</div>`;
+        } else {
+          folderObj.files.forEach(file => {
+            container.appendChild(createScriptFileCard(file, curFolder));
+          });
+        }
+      }
+    }
+
+    function navigateToFolder(f) {
+      state.currentFolderNav = f;
+      renderScriptExplorer();
+    }
+
+    function createScriptFileCard(file, folderLabel) {
+      const card = document.createElement('div');
+      card.className = "clay-card p-3 flex items-center justify-between cursor-pointer hover:border-[var(--accent)] transition group";
+      card.onclick = () => loadScriptFromPath(file.path);
+      
+      const charBadges = (file.chars || []).map(c => `<span class="clay-inset px-1.5 py-0.5 rounded text-[10px] font-mono">${c}</span>`).join(' ');
+
+      card.innerHTML = `
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm clay-inset">
+            📄
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold group-hover:text-[var(--accent)] transition">${file.name}</span>
+              <span class="text-[10px] text-[var(--text-muted)] font-mono">(${file.lines_count} lines)</span>
+            </div>
+            <div class="flex items-center space-x-1.5 mt-1">
+              ${charBadges}
+            </div>
+          </div>
+        </div>
+        <button class="clay-btn-accent text-[11px] px-3 py-1.5 shadow">
+          Load
+        </button>
+      `;
+      return card;
+    }
+
+    async function loadScriptFromPath(path) {
       try {
         const res = await fetch(`/api/project/load?path=${encodeURIComponent(path)}`);
         const result = await res.json();
         if (result.success && result.data) {
           state.project = result.data;
           renderAll();
+          closeScriptExplorerModal();
           showToast(`Loaded "${state.project.project_name || path}"`, 'success');
         }
       } catch (err) {
@@ -524,65 +853,48 @@
       }
     }
 
-    function toggleMobileMenu() {
-      const drawer = document.getElementById('mobileMenuDrawer');
-      drawer.classList.toggle('hidden');
+    // =========================================================================
+    // CHARACTER PNG AVATARS & SETUP
+    // =========================================================================
+    function getDefaultAvatar(charName) {
+      const n = (charName || '').toLowerCase();
+      if (n.includes('miku')) return '/api/avatar?file=miku.png';
+      if (n.includes('corpse')) return '/api/avatar?file=corpse.png';
+      if (n.includes('teto')) return '/api/avatar?file=teto.png';
+      if (n.includes('narrator')) return '/api/avatar?file=narrator.png';
+      return '/api/avatar?file=default.png';
     }
 
-    function toggleSetupSection() {
-      const body = document.getElementById('setupSectionBody');
-      const icon = document.getElementById('setupToggleIcon');
-      if (body.classList.contains('hidden')) {
-        body.classList.remove('hidden');
-        icon.textContent = 'Hide Settings ▲';
-      } else {
-        body.classList.add('hidden');
-        icon.textContent = 'Show Settings ▼';
+    async function uploadAvatarForChar(idx, file) {
+      if (!file) return;
+      const charObj = state.project.chars[idx];
+      const formData = new FormData();
+      formData.append('avatar', file);
+      formData.append('char_name', charObj.name || 'char');
+
+      try {
+        const res = await fetch('/api/upload/avatar', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          state.project.chars[idx].avatar = data.avatar_url;
+          renderCharacters();
+          renderLines();
+          showToast(`Avatar updated for ${charObj.name}!`, 'success');
+        }
+      } catch (err) {
+        showToast('Avatar upload failed: ' + err.message, 'error');
       }
     }
 
-    function toggleLineFx(idx) {
-      state.expandedFx[idx] = !state.expandedFx[idx];
-      const panel = document.getElementById(`fxPanel_${idx}`);
-      const btn = document.getElementById(`btnToggleFx_${idx}`);
-      if (panel) {
-        panel.classList.toggle('hidden');
-      }
-      if (btn) {
-        btn.textContent = state.expandedFx[idx] ? 'Close FX ▲' : 'Tune FX 🎛️';
-      }
-    }
-
-    function scrollToMasterPlayer() {
-      const el = document.getElementById('masterPlayerCard');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-
-    // Render Full UI
-    function renderAll() {
-      // Sync global project settings inputs
-      document.getElementById('cfgProjectName').value = state.project.project_name || 'test_project';
-      document.getElementById('cfgQuality').value = state.project.quality || 'standard';
-      document.getElementById('cfgPauseBetween').value = state.project.pause_between ?? 0.5;
-      document.getElementById('cfgCombine').value = state.project.combine !== false ? 'true' : 'false';
-
-      renderCharacters();
-      renderLines();
-    }
-
-    // Render Characters Setup Cards
     function renderCharacters() {
       const container = document.getElementById('charactersContainer');
       container.innerHTML = '';
       const chars = state.project.chars || [];
-      document.getElementById('castCountBadge').textContent = `${chars.length} Chars`;
 
       chars.forEach((c, idx) => {
         const card = document.createElement('div');
-        card.className = "bg-surface-950 border border-gray-800/90 rounded-2xl p-3.5 space-y-3 relative hover:border-gray-700 transition";
-        
+        card.className = "clay-card p-4 space-y-3 relative";
+
         let modelOptions = '<option value="">(TTS Only, No RVC)</option>';
         state.models.forEach(m => {
           const sel = (c.model && (c.model.toLowerCase() === m.name.toLowerCase() || c.model.toLowerCase() === m.folder.toLowerCase())) ? 'selected' : '';
@@ -595,42 +907,68 @@
           voiceOptions += `<option value="${v.id}" ${sel}>${v.label}</option>`;
         });
 
-        const grad = getCharGradient(c.name);
+        const avatarSrc = c.avatar || getDefaultAvatar(c.name);
 
         card.innerHTML = `
-          <div class="flex items-center justify-between border-b border-gray-800/80 pb-2">
-            <div class="flex items-center space-x-2">
-              <div class="w-6 h-6 rounded-lg bg-gradient-to-tr ${grad} flex items-center justify-center text-[10px] font-bold text-white uppercase shadow-sm">
-                ${(c.name || 'C').charAt(0)}
+          <!-- Header with Avatar & Name -->
+          <div class="flex items-center justify-between border-b border-[var(--clay-border)] pb-2.5">
+            <div class="flex items-center space-x-3">
+              <!-- PNG Profile Avatar -->
+              <div class="relative group cursor-pointer" onclick="document.getElementById('avatarInput_${idx}').click()" title="Click to upload character PNG">
+                <img src="${avatarSrc}" class="w-11 h-11 rounded-2xl object-cover clay-card border border-[var(--clay-border)]" alt="${c.name}">
+                <div class="absolute inset-0 bg-black/40 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[10px] text-white font-bold">
+                  PNG 📷
+                </div>
               </div>
-              <input type="text" value="${c.name || ''}" onchange="updateCharName(${idx}, this.value)" placeholder="Character ID" class="bg-surface-900 border border-gray-800 rounded-lg px-2.5 py-1 text-xs font-bold text-brand-300 w-28 focus:outline-none focus:border-brand-500">
+              <input type="file" id="avatarInput_${idx}" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadAvatarForChar(${idx}, this.files[0])">
+
+              <div>
+                <input type="text" value="${c.name || ''}" onchange="updateCharName(${idx}, this.value)" placeholder="Character ID" class="clay-inset px-2.5 py-1 text-xs font-bold text-[var(--accent)] w-28 focus:outline-none">
+                <span class="block text-[9px] text-[var(--text-muted)] mt-0.5">Click image to change PNG</span>
+              </div>
             </div>
-            <button onclick="removeCharacter(${idx})" title="Remove character" class="w-6 h-6 rounded-lg bg-surface-900 hover:bg-red-500/20 text-gray-400 hover:text-red-400 text-xs flex items-center justify-center transition">
+
+            <button onclick="removeCharacter(${idx})" title="Remove character" class="clay-btn w-6 h-6 flex items-center justify-center text-xs text-[var(--text-muted)] hover:text-red-500">
               ✕
             </button>
           </div>
 
+          <!-- RVC Voice Model Select -->
           <div>
-            <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">RVC Voice Model</label>
-            <select onchange="state.project.chars[${idx}].model=this.value" class="w-full bg-surface-900 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-gray-200 focus:outline-none focus:border-brand-500 cursor-pointer">
+            <label class="block text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">RVC Voice Model</label>
+            <select onchange="state.project.chars[${idx}].model=this.value" class="w-full clay-inset px-2.5 py-1.5 text-xs text-[var(--text-main)] focus:outline-none cursor-pointer">
               ${modelOptions}
             </select>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Base Pitch</label>
-              <input type="number" value="${c.pitch ?? 0}" onchange="state.project.chars[${idx}].pitch=parseInt(this.value)" class="w-full bg-surface-900 border border-gray-800 rounded-xl px-2.5 py-1.5 text-xs text-gray-200">
+          <!-- Base Pitch (RANGE SLIDER) -->
+          <div class="clay-inset p-2.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Base Pitch</label>
+              <div class="flex items-center space-x-1.5">
+                <span id="charPitchLabel_${idx}" class="text-xs font-mono font-bold" style="color: var(--accent);">${c.pitch >= 0 ? '+' : ''}${c.pitch ?? 0} st</span>
+                <button onclick="resetCharPitch(${idx})" class="clay-btn px-1.5 py-0.5 text-[9px]" title="Reset to 0">0</button>
+              </div>
             </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Gain (dB)</label>
-              <input type="number" step="0.5" value="${c.volume ?? 0.0}" onchange="state.project.chars[${idx}].volume=parseFloat(this.value)" class="w-full bg-surface-900 border border-gray-800 rounded-xl px-2.5 py-1.5 text-xs text-gray-200">
-            </div>
+            <input type="range" min="-24" max="24" step="1" value="${c.pitch ?? 0}" oninput="updateCharPitch(${idx}, this.value)">
           </div>
 
+          <!-- Base Gain (RANGE SLIDER) -->
+          <div class="clay-inset p-2.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Base Gain</label>
+              <div class="flex items-center space-x-1.5">
+                <span id="charGainLabel_${idx}" class="text-xs font-mono font-bold" style="color: var(--accent);">${c.volume >= 0 ? '+' : ''}${(c.volume ?? 0).toFixed(1)} dB</span>
+                <button onclick="resetCharGain(${idx})" class="clay-btn px-1.5 py-0.5 text-[9px]" title="Reset to 0">0</button>
+              </div>
+            </div>
+            <input type="range" min="-15" max="15" step="0.5" value="${c.volume ?? 0.0}" oninput="updateCharGain(${idx}, this.value)">
+          </div>
+
+          <!-- Base TTS Voice Selector -->
           <div>
-            <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Base TTS Voice (Pacing & Accent)</label>
-            <select onchange="state.project.chars[${idx}].tts_voice=this.value" class="w-full bg-surface-900 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-gray-200 focus:outline-none focus:border-brand-500 cursor-pointer">
+            <label class="block text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">Base TTS Voice (Pacing / Dialect)</label>
+            <select onchange="state.project.chars[${idx}].tts_voice=this.value" class="w-full clay-inset px-2.5 py-1.5 text-xs text-[var(--text-main)] focus:outline-none cursor-pointer">
               ${voiceOptions}
             </select>
           </div>
@@ -646,6 +984,37 @@
       }
     }
 
+    function updateCharPitch(idx, val) {
+      const p = parseInt(val);
+      state.project.chars[idx].pitch = p;
+      const label = document.getElementById(`charPitchLabel_${idx}`);
+      if (label) label.textContent = `${p >= 0 ? '+' : ''}${p} st`;
+    }
+
+    function resetCharPitch(idx) {
+      updateCharPitch(idx, 0);
+      renderCharacters();
+    }
+
+    function updateCharGain(idx, val) {
+      const g = parseFloat(val);
+      state.project.chars[idx].volume = g;
+      const label = document.getElementById(`charGainLabel_${idx}`);
+      if (label) label.textContent = `${g >= 0 ? '+' : ''}${g.toFixed(1)} dB`;
+    }
+
+    function resetCharGain(idx) {
+      updateCharGain(idx, 0);
+      renderCharacters();
+    }
+
+    function onPauseBetweenChange(val) {
+      const p = parseFloat(val);
+      state.project.pause_between = p;
+      const label = document.getElementById('cfgPauseBetweenLabel');
+      if (label) label.textContent = `${p.toFixed(1)}s`;
+    }
+
     function addCharacter() {
       state.project.chars = state.project.chars || [];
       const newIdx = state.project.chars.length + 1;
@@ -656,7 +1025,8 @@
         pitch: 0,
         tts_voice: "en-US-AnaNeural",
         speed: "+0%",
-        volume: 0.0
+        volume: 0.0,
+        avatar: "/api/avatar?file=default.png"
       });
       renderCharacters();
       renderLines();
@@ -670,7 +1040,9 @@
       showToast(`Removed character "${removed[0]?.name || ''}"`, 'info');
     }
 
-    // Render Dialogue Lines
+    // =========================================================================
+    // DIALOGUE SCRIPT LINES (With PNG Avatar, Range Sliders, Mode Switch)
+    // =========================================================================
     function renderLines() {
       const container = document.getElementById('linesContainer');
       container.innerHTML = '';
@@ -682,7 +1054,11 @@
         const isFxOpen = !!state.expandedFx[idx];
         const card = document.createElement('div');
         card.id = `lineCard_${idx}`;
-        card.className = "bg-surface-900 border border-gray-800/90 hover:border-gray-700/80 rounded-2xl p-3.5 sm:p-5 shadow-lg space-y-3.5 transition";
+        card.className = "clay-card p-4 sm:p-5 space-y-3.5";
+
+        // Find character avatar
+        const charObj = (state.project.chars || []).find(c => c.name.toLowerCase() === (line.author || '').toLowerCase());
+        const avatarSrc = charObj?.avatar || getDefaultAvatar(line.author);
 
         // Character Select Options
         let charOptions = '';
@@ -698,53 +1074,42 @@
           fxOptionsHtml += `<option value="${f.id}" ${sel}>${f.label}</option>`;
         });
 
-        const grad = getCharGradient(line.author);
-
         card.innerHTML = `
-          <!-- Card Header Row (Responsive & Touch-Friendly) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/70 pb-3">
-            
-            <!-- Left: Line Badge & Speaker Dropdown -->
-            <div class="flex items-center space-x-2">
-              <span class="text-[11px] font-mono font-bold bg-surface-950 text-gray-400 px-2 py-1 rounded-lg border border-gray-800 shrink-0">#${idx + 1}</span>
-              
-              <div class="flex items-center space-x-1.5 bg-surface-950 px-2.5 py-1 rounded-xl border border-gray-800">
-                <div class="w-4 h-4 rounded-full bg-gradient-to-tr ${grad} shrink-0"></div>
-                <span class="text-[11px] text-gray-400 font-medium">Speaker:</span>
-                <select onchange="updateLine(${idx}, 'author', this.value); renderLines();" class="bg-transparent text-brand-300 font-bold text-xs focus:outline-none cursor-pointer">
+          <!-- Header Row: Line #, PNG Profile, Speaker Selector, Reorder -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--clay-border)] pb-2.5">
+            <div class="flex items-center space-x-2.5">
+              <span class="text-[11px] font-mono font-bold clay-inset px-2.5 py-1">#${idx + 1}</span>
+
+              <!-- Character PNG Avatar & Speaker dropdown -->
+              <div class="flex items-center space-x-2 clay-inset px-2.5 py-1">
+                <img src="${avatarSrc}" class="w-6 h-6 rounded-lg object-cover shadow-sm border border-[var(--clay-border)]" alt="${line.author}">
+                <span class="text-[11px] text-[var(--text-muted)] font-bold">Speaker:</span>
+                <select onchange="updateLine(${idx}, 'author', this.value); renderLines();" class="bg-transparent text-xs font-bold focus:outline-none cursor-pointer" style="color: var(--accent);">
                   ${charOptions}
                 </select>
               </div>
             </div>
 
-            <!-- Right: Line Card Reordering / Actions -->
-            <div class="flex items-center space-x-1 ml-auto">
-              <button onclick="moveLine(${idx}, -1)" title="Move line up" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-950 hover:bg-surface-800 text-gray-400 hover:text-white flex items-center justify-center text-xs border border-gray-800/80 active:scale-95 transition">
-                ▲
-              </button>
-              <button onclick="moveLine(${idx}, 1)" title="Move line down" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-950 hover:bg-surface-800 text-gray-400 hover:text-white flex items-center justify-center text-xs border border-gray-800/80 active:scale-95 transition">
-                ▼
-              </button>
-              <button onclick="duplicateLine(${idx})" title="Duplicate line" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-950 hover:bg-surface-800 text-gray-400 hover:text-white flex items-center justify-center text-xs border border-gray-800/80 active:scale-95 transition">
-                📋
-              </button>
-              <button onclick="removeLine(${idx})" title="Delete line" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-950 hover:bg-red-500/20 text-gray-400 hover:text-red-400 flex items-center justify-center text-xs border border-gray-800/80 active:scale-95 transition">
-                ✕
-              </button>
+            <!-- Action Buttons -->
+            <div class="flex items-center space-x-1.5 ml-auto">
+              <button onclick="moveLine(${idx}, -1)" title="Move line up" class="clay-btn w-7 h-7 flex items-center justify-center text-xs">▲</button>
+              <button onclick="moveLine(${idx}, 1)" title="Move line down" class="clay-btn w-7 h-7 flex items-center justify-center text-xs">▼</button>
+              <button onclick="duplicateLine(${idx})" title="Duplicate line" class="clay-btn w-7 h-7 flex items-center justify-center text-xs">📋</button>
+              <button onclick="removeLine(${idx})" title="Delete line" class="clay-btn w-7 h-7 flex items-center justify-center text-xs text-[var(--text-muted)] hover:text-red-500">✕</button>
             </div>
           </div>
 
-          <!-- Mode Selector Pill Bar (Touch-friendly 3-tab segmented switch) -->
-          <div class="w-full bg-surface-950 p-1 rounded-xl border border-gray-800/90 grid grid-cols-3 gap-1">
-            <button onclick="setLineMode(${idx}, 'tts')" class="py-2 px-2 text-xs font-semibold rounded-lg transition flex items-center justify-center space-x-1.5 ${mode === 'tts' ? 'bg-brand-600 text-white shadow-md' : 'text-gray-400 hover:text-gray-200 active:scale-95'}">
+          <!-- Mode Selector Pill Bar (3-tab Clay Segmented Control) -->
+          <div class="w-full clay-inset p-1 grid grid-cols-3 gap-1">
+            <button onclick="setLineMode(${idx}, 'tts')" class="py-2 px-2 text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 ${mode === 'tts' ? 'clay-btn-active' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}" style="${mode === 'tts' ? 'background-color: var(--bg-surface); color: var(--accent); box-shadow: var(--clay-shadow-out-sm);' : ''}">
               <span>🔊</span>
               <span>TTS (Default)</span>
             </button>
-            <button onclick="setLineMode(${idx}, 'record')" class="py-2 px-2 text-xs font-semibold rounded-lg transition flex items-center justify-center space-x-1.5 ${mode === 'record' ? 'bg-red-600 text-white shadow-md' : 'text-gray-400 hover:text-gray-200 active:scale-95'}">
+            <button onclick="setLineMode(${idx}, 'record')" class="py-2 px-2 text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 ${mode === 'record' ? 'clay-btn-active' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}" style="${mode === 'record' ? 'background-color: var(--bg-surface); color: #dc2626; box-shadow: var(--clay-shadow-out-sm);' : ''}">
               <span>🎙️</span>
               <span>Record Mic</span>
             </button>
-            <button onclick="setLineMode(${idx}, 'file')" class="py-2 px-2 text-xs font-semibold rounded-lg transition flex items-center justify-center space-x-1.5 ${mode === 'file' ? 'bg-indigo-600 text-white shadow-md' : 'text-gray-400 hover:text-gray-200 active:scale-95'}">
+            <button onclick="setLineMode(${idx}, 'file')" class="py-2 px-2 text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 ${mode === 'file' ? 'clay-btn-active' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}" style="${mode === 'file' ? 'background-color: var(--bg-surface); color: var(--accent); box-shadow: var(--clay-shadow-out-sm);' : ''}">
               <span>📁</span>
               <span>Upload Audio</span>
             </button>
@@ -752,62 +1117,122 @@
 
           <!-- Dialogue Textarea -->
           <div>
-            <textarea oninput="updateLine(${idx}, 'script', this.value)" placeholder="Type dialogue text here (e.g. 'Hey what are you doing?!')..." rows="2" class="w-full bg-surface-950 border border-gray-800 rounded-xl p-3 text-xs sm:text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/40 resize-y">${line.script || ''}</textarea>
+            <textarea oninput="updateLine(${idx}, 'script', this.value)" placeholder="Type dialogue text (e.g. 'Hey what are you doing?!')..." rows="2" class="w-full clay-inset p-3 text-xs sm:text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none resize-y font-medium">${line.script || ''}</textarea>
           </div>
 
-          <!-- Source-Specific Workspace (Record button / Audio file / TTS notice) -->
-          <div class="bg-surface-950/70 rounded-xl p-3 border border-gray-800/70">
+          <!-- Source-Specific Workspace -->
+          <div class="clay-inset p-3">
             ${renderModeSpecificSection(idx, line)}
           </div>
 
           <!-- FX & Tuning Drawer Header -->
           <div class="flex items-center justify-between pt-1">
-            <div class="flex items-center space-x-2 text-[11px] text-gray-400">
+            <div class="flex items-center space-x-2 text-[11px] text-[var(--text-muted)]">
               <span>🎛️</span>
-              <span class="font-mono text-gray-300">Pitch: ${line.pitch ?? 0}st | Gain: ${line.volume ?? 0}dB | ${filterOptions.find(f => f.id === (line.filter || 'none'))?.label || 'Clean'}</span>
+              <span class="font-mono">Pitch: ${line.pitch ?? 0}st | Gain: ${line.volume ?? 0}dB | ${filterOptions.find(f => f.id === (line.filter || 'none'))?.label || 'Clean'}</span>
             </div>
-            <button type="button" id="btnToggleFx_${idx}" onclick="toggleLineFx(${idx})" class="text-[11px] font-semibold text-brand-400 hover:text-brand-300 bg-surface-950 px-2.5 py-1 rounded-lg border border-gray-800 active:scale-95 transition">
-              ${isFxOpen ? 'Close FX ▲' : 'Tune FX 🎛️'}
+            <button type="button" onclick="toggleLineFx(${idx})" class="clay-btn px-2.5 py-1 text-[11px] font-bold" style="color: var(--accent);">
+              ${isFxOpen ? 'Close Tuning ▲' : 'Tune FX 🎛️'}
             </button>
           </div>
 
-          <!-- Collapsible Tuning Grid -->
-          <div id="fxPanel_${idx}" class="${isFxOpen ? '' : 'hidden'} grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-gray-800/60 bg-surface-950/40 p-3 rounded-xl border border-gray-800/40">
-            <div>
-              <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Pitch Offset</label>
-              <input type="number" value="${line.pitch ?? 0}" onchange="updateLine(${idx}, 'pitch', parseInt(this.value))" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-2.5 py-1.5 text-xs text-gray-100">
+          <!-- Collapsible Tuning Grid with RANGE SLIDERS -->
+          <div id="fxPanel_${idx}" class="${isFxOpen ? '' : 'hidden'} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2.5 border-t border-[var(--clay-border)]">
+            
+            <!-- Pitch Offset Slider -->
+            <div class="clay-inset p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Pitch Offset</label>
+                <div class="flex items-center space-x-1.5">
+                  <span id="linePitchLabel_${idx}" class="text-xs font-mono font-bold" style="color: var(--accent);">${line.pitch >= 0 ? '+' : ''}${line.pitch ?? 0} st</span>
+                  <button onclick="resetLinePitch(${idx})" class="clay-btn px-1.5 py-0.5 text-[9px]">0</button>
+                </div>
+              </div>
+              <input type="range" min="-24" max="24" step="1" value="${line.pitch ?? 0}" oninput="updateLinePitch(${idx}, this.value)">
             </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Gain (dB)</label>
-              <input type="number" step="0.5" value="${line.volume ?? 0.0}" onchange="updateLine(${idx}, 'volume', parseFloat(this.value))" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-2.5 py-1.5 text-xs text-gray-100">
+
+            <!-- Gain Offset Slider -->
+            <div class="clay-inset p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Gain Offset</label>
+                <div class="flex items-center space-x-1.5">
+                  <span id="lineGainLabel_${idx}" class="text-xs font-mono font-bold" style="color: var(--accent);">${line.volume >= 0 ? '+' : ''}${(line.volume ?? 0).toFixed(1)} dB</span>
+                  <button onclick="resetLineGain(${idx})" class="clay-btn px-1.5 py-0.5 text-[9px]">0</button>
+                </div>
+              </div>
+              <input type="range" min="-15" max="15" step="0.5" value="${line.volume ?? 0.0}" oninput="updateLineGain(${idx}, this.value)">
             </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Filter Preset</label>
-              <select onchange="updateLine(${idx}, 'filter', this.value)" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-2 py-1.5 text-xs text-gray-100 cursor-pointer">
+
+            <!-- Filter Preset -->
+            <div class="clay-inset p-2.5 space-y-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Filter Preset</label>
+              <select onchange="updateLine(${idx}, 'filter', this.value)" class="w-full bg-transparent text-xs font-semibold text-[var(--text-main)] focus:outline-none cursor-pointer">
                 ${fxOptionsHtml}
               </select>
             </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Pause After (s)</label>
-              <input type="number" step="0.1" value="${line.pause_after ?? 0.5}" onchange="updateLine(${idx}, 'pause_after', parseFloat(this.value))" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-2.5 py-1.5 text-xs text-gray-100">
+
+            <!-- Pause After Slider -->
+            <div class="clay-inset p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Pause After</label>
+                <span id="linePauseLabel_${idx}" class="text-xs font-mono font-bold" style="color: var(--accent);">${(line.pause_after ?? 0.5).toFixed(1)}s</span>
+              </div>
+              <input type="range" min="0" max="4" step="0.1" value="${line.pause_after ?? 0.5}" oninput="updateLinePause(${idx}, this.value)">
             </div>
+
           </div>
 
           <!-- Bottom Action Row: Convert Line & Inline Player -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
-            <button id="btnConvert_${idx}" onclick="generateLine(${idx})" class="w-full sm:w-auto px-4 py-2.5 text-xs font-bold bg-brand-600/90 hover:bg-brand-600 active:scale-95 text-white rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center space-x-1.5">
+            <button id="btnConvert_${idx}" onclick="generateLine(${idx})" class="w-full sm:w-auto clay-btn-accent px-4 py-2.5 text-xs font-bold flex items-center justify-center space-x-1.5 shadow">
               <span>⚡</span>
               <span>Convert Line with RVC</span>
             </button>
 
-            <!-- Inline Audio Player for this line -->
+            <!-- Inline Audio Player for this converted line -->
             <div id="playerBox_${idx}" class="w-full sm:flex-1 max-w-md ${line.generated_url ? '' : 'hidden'}">
-              <audio id="audio_${idx}" controls src="${line.generated_url || ''}" class="w-full h-9 rounded-xl bg-surface-950"></audio>
+              <audio id="audio_${idx}" controls src="${line.generated_url || ''}" class="w-full h-9"></audio>
             </div>
           </div>
         `;
         container.appendChild(card);
       });
+    }
+
+    function updateLinePitch(idx, val) {
+      const p = parseInt(val);
+      state.project.script[idx].pitch = p;
+      const label = document.getElementById(`linePitchLabel_${idx}`);
+      if (label) label.textContent = `${p >= 0 ? '+' : ''}${p} st`;
+    }
+
+    function resetLinePitch(idx) {
+      updateLinePitch(idx, 0);
+      renderLines();
+    }
+
+    function updateLineGain(idx, val) {
+      const g = parseFloat(val);
+      state.project.script[idx].volume = g;
+      const label = document.getElementById(`lineGainLabel_${idx}`);
+      if (label) label.textContent = `${g >= 0 ? '+' : ''}${g.toFixed(1)} dB`;
+    }
+
+    function resetLineGain(idx) {
+      updateLineGain(idx, 0);
+      renderLines();
+    }
+
+    function updateLinePause(idx, val) {
+      const p = parseFloat(val);
+      state.project.script[idx].pause_after = p;
+      const label = document.getElementById(`linePauseLabel_${idx}`);
+      if (label) label.textContent = `${p.toFixed(1)}s`;
+    }
+
+    function toggleLineFx(idx) {
+      state.expandedFx[idx] = !state.expandedFx[idx];
+      renderLines();
     }
 
     function renderModeSpecificSection(idx, line) {
@@ -816,28 +1241,23 @@
         const hasWebRTC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
         return `
           <div class="space-y-3">
-            <!-- Hidden Native Mobile Microphone Capture Input (Works on all mobile OS over HTTP/HTTPS) -->
             <input type="file" id="mobileRecInput_${idx}" accept="audio/*" capture="microphone" class="hidden" onchange="uploadAudioFile(${idx}, this.files[0])">
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-              
-              <!-- Buttons Area -->
               <div class="flex flex-wrap items-center gap-2">
-                <!-- Record Mic Trigger Button -->
-                <button id="btnRec_${idx}" onclick="toggleRecording(${idx})" class="flex-1 sm:flex-initial py-2.5 px-4 bg-red-600 hover:bg-red-500 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-red-600/20">
+                <button id="btnRec_${idx}" onclick="toggleRecording(${idx})" class="flex-1 sm:flex-initial py-2.5 px-4 clay-btn-accent text-xs font-bold flex items-center justify-center space-x-2 shadow" style="background-color: #dc2626;">
                   <span id="recPing_${idx}" class="w-2.5 h-2.5 rounded-full bg-white shrink-0" style="display:none;"></span>
                   <span id="recText_${idx}">🔴 Tap to Record Voice</span>
                 </button>
 
-                <!-- Dedicated Native Phone Voice App Button -->
-                <button onclick="document.getElementById('mobileRecInput_${idx}').click()" title="Record using your phone's native Voice Recorder app" class="py-2.5 px-3 bg-surface-800 hover:bg-surface-750 active:scale-95 text-gray-200 hover:text-white rounded-xl text-xs font-semibold border border-gray-700/80 transition flex items-center justify-center space-x-1.5">
+                <button onclick="document.getElementById('mobileRecInput_${idx}').click()" title="Record using your phone's native Voice Recorder app" class="py-2.5 px-3 clay-btn text-xs font-semibold flex items-center justify-center space-x-1.5">
                   <span>📱</span>
                   <span>Phone Voice App</span>
                 </button>
               </div>
 
-              <!-- Live Elapsed Timer & Animated Soundwaves -->
-              <div class="flex items-center justify-center space-x-3 bg-surface-900 px-3 py-1.5 rounded-xl border border-gray-800">
+              <!-- Live Elapsed Timer & Wave -->
+              <div class="flex items-center justify-center space-x-3 clay-inset px-3 py-1.5">
                 <div id="waveBox_${idx}" class="flex items-center space-x-1 h-5" style="display:none;">
                   <span class="w-1 bg-red-500 rounded-full wave-bar-1"></span>
                   <span class="w-1 bg-red-400 rounded-full wave-bar-2"></span>
@@ -845,43 +1265,39 @@
                   <span class="w-1 bg-red-400 rounded-full wave-bar-4"></span>
                   <span class="w-1 bg-red-500 rounded-full wave-bar-5"></span>
                 </div>
-                <span class="text-[10px] text-gray-500 uppercase font-semibold">Duration:</span>
-                <span id="recTimer_${idx}" class="text-xs font-mono font-bold text-gray-200">00:00</span>
+                <span class="text-[10px] text-[var(--text-muted)] uppercase font-semibold">Duration:</span>
+                <span id="recTimer_${idx}" class="text-xs font-mono font-bold">00:00</span>
               </div>
             </div>
 
             ${!hasWebRTC ? `
-            <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 flex items-start space-x-2">
-              <span class="text-sm shrink-0">💡</span>
-              <div class="leading-relaxed">
-                <strong>Android HTTP Notice:</strong> Android Chrome disables live browser WebRTC streaming on insecure HTTP addresses. Tapping <strong>"🔴 Tap to Record Voice"</strong> or <strong>"📱 Phone Voice App"</strong> will open your phone's built-in Voice Recorder app directly!
-              </div>
+            <div class="text-[11px] p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-200">
+              💡 <strong>Android Notice:</strong> Chrome blocks live WebRTC over HTTP. Tapping <strong>"Tap to Record"</strong> will open your phone's built-in Voice Recorder directly!
             </div>
             ` : ''}
 
             <!-- Preview Recorded Audio Player -->
-            <div id="rawPreview_${idx}" class="${line.recorded_path ? '' : 'hidden'} bg-surface-900/80 p-2.5 rounded-xl border border-gray-800">
-              <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-1">Your Voice Performance:</span>
-              <audio id="rawAudio_${idx}" controls src="${line.recorded_url || ''}" class="w-full h-8 rounded-lg bg-surface-950"></audio>
+            <div id="rawPreview_${idx}" class="${line.recorded_path ? '' : 'hidden'} clay-card p-2.5 space-y-1">
+              <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Your Voice Recording:</span>
+              <audio id="rawAudio_${idx}" controls src="${line.recorded_url || ''}" class="w-full h-8"></audio>
             </div>
           </div>
         `;
       } else if (mode === 'file') {
         return `
-          <div class="space-y-2.5">
-            <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Choose or Drag Audio File (WAV, MP3, OGG, WebM)</label>
-            <input type="file" accept="audio/*" onchange="uploadAudioFile(${idx}, this.files[0])" class="w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
-            <div id="filePreview_${idx}" class="${line.recorded_path ? '' : 'hidden'} bg-surface-900/80 p-2.5 rounded-xl border border-gray-800">
-              <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-1">Uploaded Clip Preview:</span>
-              <audio id="fileAudio_${idx}" controls src="${line.recorded_url || ''}" class="w-full h-8 rounded-lg bg-surface-950"></audio>
+          <div class="space-y-2">
+            <label class="block text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Choose or Drag Audio File (WAV, MP3, OGG, WebM, M4A)</label>
+            <input type="file" accept="audio/*" onchange="uploadAudioFile(${idx}, this.files[0])" class="w-full text-xs text-[var(--text-main)] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:clay-btn cursor-pointer">
+            <div id="filePreview_${idx}" class="${line.recorded_path ? '' : 'hidden'} clay-card p-2.5 space-y-1">
+              <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Uploaded Clip:</span>
+              <audio id="fileAudio_${idx}" controls src="${line.recorded_url || ''}" class="w-full h-8"></audio>
             </div>
           </div>
         `;
       } else {
-        // Mode TTS
         return `
-          <div class="flex items-center space-x-2 text-xs text-gray-300">
-            <span class="text-brand-400">⚡</span>
+          <div class="flex items-center space-x-2 text-xs text-[var(--text-muted)]">
+            <span style="color: var(--accent);">⚡</span>
             <span><strong>Edge-TTS:</strong> Text will be synthesized using this character's voice actor, then transformed by their RVC model.</span>
           </div>
         `;
@@ -914,7 +1330,6 @@
       });
       renderLines();
       
-      // Auto-scroll to newly added line on mobile
       const newIdx = state.project.script.length - 1;
       setTimeout(() => {
         const el = document.getElementById(`lineCard_${newIdx}`);
@@ -945,7 +1360,7 @@
       showToast(`Duplicated line #${idx + 1}`, 'info');
     }
 
-    // In-Browser Audio Recording via MediaRecorder API
+    // Recording Functions
     async function toggleRecording(idx) {
       const recState = state.currentRecordings[idx];
       if (recState && recState.recording) {
@@ -956,7 +1371,6 @@
     }
 
     async function startRecording(idx) {
-      // Check if browser allows live WebRTC getUserMedia in this context
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         const mobileInput = document.getElementById(`mobileRecInput_${idx}`);
         if (mobileInput) {
@@ -986,11 +1400,9 @@
 
         mediaRecorder.start();
 
-        // UI Updates for recording state
         const btn = document.getElementById(`btnRec_${idx}`);
-        btn.classList.replace('bg-red-600', 'bg-gray-800');
         btn.classList.add('recording-pulse');
-        document.getElementById(`recText_${idx}`).textContent = '⏹️ Tap to Finish Recording';
+        document.getElementById(`recText_${idx}`).textContent = '⏹️ Tap to Finish';
         document.getElementById(`recPing_${idx}`).style.display = 'inline-block';
         document.getElementById(`waveBox_${idx}`).style.display = 'flex';
 
@@ -1022,12 +1434,10 @@
       rec.mediaRecorder.stop();
       rec.recording = false;
 
-      // UI Updates
       const btn = document.getElementById(`btnRec_${idx}`);
       if (btn) {
-        btn.classList.replace('bg-gray-800', 'bg-red-600');
         btn.classList.remove('recording-pulse');
-        document.getElementById(`recText_${idx}`).textContent = '🔴 Re-Record Voice';
+        document.getElementById(`recText_${idx}`).textContent = '🔴 Re-Record';
         document.getElementById(`recPing_${idx}`).style.display = 'none';
         document.getElementById(`waveBox_${idx}`).style.display = 'none';
       }
@@ -1048,7 +1458,6 @@
           state.project.script[idx].recorded_path = data.relative_path;
           state.project.script[idx].recorded_url = data.audio_url;
 
-          // Update preview player
           const previewBox = document.getElementById(`rawPreview_${idx}`);
           const previewAudio = document.getElementById(`rawAudio_${idx}`);
           if (previewBox && previewAudio) {
@@ -1146,12 +1555,7 @@
 
     // Generate All Lines & Master Track
     async function generateAll() {
-      const btn = document.getElementById('btnGenerateAll');
-      const mobileBtnText = document.getElementById('mobileGenerateText');
-      if (btn) btn.innerHTML = '<span>⏳</span><span>Processing...</span>';
-      if (mobileBtnText) mobileBtnText.textContent = 'Processing...';
-
-      showToast('Rendering conversation lines & master track...', 'info');
+      showToast('Rendering dialogue and stitching master MP3...', 'info');
 
       try {
         const res = await fetch('/api/generate/full', {
@@ -1161,7 +1565,6 @@
         });
         const result = await res.json();
         if (result.success) {
-          // Reveal & update master player
           const card = document.getElementById('masterPlayerCard');
           card.classList.remove('hidden');
           document.getElementById('masterTitle').textContent = result.master_filename;
@@ -1173,11 +1576,6 @@
 
           document.getElementById('btnDownloadMaster').href = result.master_url;
 
-          // Reveal mobile jump button
-          const jumpBtn = document.getElementById('mobileMasterJumpBtn');
-          if (jumpBtn) jumpBtn.classList.remove('hidden');
-
-          // Update individual line players
           (result.lines || []).forEach((lineRes, i) => {
             if (state.project.script[i]) {
               state.project.script[i].generated_url = lineRes.audio_url;
@@ -1185,20 +1583,145 @@
           });
           renderLines();
 
-          showToast('Master conversation successfully generated!', 'success');
-          scrollToMasterPlayer();
+          showToast('Master dialogue successfully generated!', 'success');
+          card.scrollIntoView({ behavior: 'smooth' });
         } else {
           showToast('Generation failed: ' + (result.detail || 'Server error'), 'error');
         }
       } catch (err) {
         showToast('Master render error: ' + err.message, 'error');
-      } finally {
-        if (btn) btn.innerHTML = '<span>⚡</span><span>Generate All</span>';
-        if (mobileBtnText) mobileBtnText.textContent = 'Generate All';
       }
     }
 
-    // JSON Modal Handling
+    // =========================================================================
+    // FEATURE: TEST AUDIO LIBRARY & PROJECT VIEWER (test/ folder)
+    // =========================================================================
+    async function loadLibrary() {
+      try {
+        const res = await fetch('/api/library');
+        const data = await res.json();
+        state.libraryProjects = data.projects || [];
+        renderLibrary();
+      } catch (err) {
+        showToast('Failed to load test audio library: ' + err.message, 'error');
+      }
+    }
+
+    function filterLibrary(query) {
+      renderLibrary(query);
+    }
+
+    function renderLibrary(query = '') {
+      const container = document.getElementById('libraryContainer');
+      const badge = document.getElementById('libProjectCountBadge');
+      container.innerHTML = '';
+
+      let list = state.libraryProjects || [];
+      if (query.trim()) {
+        const q = query.toLowerCase();
+        list = list.filter(p => (p.project_name || '').toLowerCase().includes(q) || (p.folder || '').toLowerCase().includes(q));
+      }
+
+      badge.textContent = `${list.length} projects`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="clay-card p-6 text-center text-xs text-[var(--text-muted)]">No finished meme projects found in test/ directory.</div>`;
+        return;
+      }
+
+      list.forEach((proj, pIdx) => {
+        const card = document.createElement('div');
+        card.className = "clay-card p-4 sm:p-5 space-y-4";
+        const isClipsExpanded = !!state.expandedClips[pIdx];
+
+        const fullAudio = proj.full_mp3;
+        const totalClips = (proj.clips || []).length;
+        const dateStr = proj.created_at || (proj.modified ? new Date(proj.modified * 1000).toLocaleString() : 'N/A');
+
+        card.innerHTML = `
+          <!-- Project Card Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--clay-border)] pb-3">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 clay-inset">
+                📁
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold flex items-center space-x-2">
+                  <span>${proj.project_name}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full clay-inset">${proj.folder}</span>
+                </h3>
+                <p class="text-[11px] text-[var(--text-muted)] font-mono">
+                  ${totalClips} clips • ${dateStr}
+                </p>
+              </div>
+            </div>
+
+            <!-- Master Playback / Download Controls -->
+            <div class="flex items-center space-x-2">
+              ${fullAudio ? `
+                <a href="${fullAudio.url}" download class="clay-btn px-3 py-1.5 text-xs font-semibold flex items-center space-x-1">
+                  <span>⬇️</span>
+                  <span>${fullAudio.size_mb} MB</span>
+                </a>
+              ` : ''}
+              <button onclick="toggleProjectClips(${pIdx})" class="clay-btn px-3 py-1.5 text-xs font-bold" style="color: var(--accent);">
+                ${isClipsExpanded ? 'Hide Line Clips ▲' : 'View All Clips ▼'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Master Full Conversation Player -->
+          ${fullAudio ? `
+            <div class="clay-inset p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="flex items-center space-x-2 text-xs font-bold shrink-0">
+                <span>🎧</span>
+                <span>Full Dialogue Track:</span>
+              </div>
+              <audio controls src="${fullAudio.url}" class="w-full sm:flex-1 h-9"></audio>
+            </div>
+          ` : `
+            <div class="text-xs text-[var(--text-muted)] italic">No full master track rendered yet for this project.</div>
+          `}
+
+          <!-- Expandable Clips List -->
+          <div id="clipsBox_${pIdx}" class="${isClipsExpanded ? '' : 'hidden'} space-y-2.5 pt-2 border-t border-[var(--clay-border)]">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Individual Dialogue Clips (${totalClips})</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${renderProjectClipsHtml(proj)}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleProjectClips(pIdx) {
+      state.expandedClips[pIdx] = !state.expandedClips[pIdx];
+      renderLibrary(document.getElementById('libSearchInput')?.value || '');
+    }
+
+    function renderProjectClipsHtml(proj) {
+      const summaryMap = {};
+      (proj.summary_files || []).forEach(sf => {
+        if (sf.filename) summaryMap[sf.filename] = sf;
+      });
+
+      return (proj.clips || []).map(c => {
+        const info = summaryMap[c.filename] || {};
+        return `
+          <div class="clay-inset p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold truncate max-w-[150px]">${info.author ? `[${info.author}]` : ''} ${c.filename}</span>
+              <span class="text-[10px] text-[var(--text-muted)] font-mono">${c.size_kb} KB ${info.duration_s ? `• ${info.duration_s}s` : ''}</span>
+            </div>
+            ${info.text ? `<p class="text-[11px] text-[var(--text-muted)] italic truncate">"${info.text}"</p>` : ''}
+            <audio controls preload="none" src="${c.url}" class="w-full h-7"></audio>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal Helpers
     function openJsonModal() {
       document.getElementById('jsonModalTextarea').value = JSON.stringify(state.project, null, 2);
       document.getElementById('jsonModal').classList.remove('hidden');
@@ -1240,14 +1763,36 @@
         const data = await res.json();
         if (data.success) {
           showToast(`Saved to ${path}!`, 'success');
-          await loadProjectList();
+          await loadScriptsTree();
         }
       } catch (err) {
         showToast('Save error: ' + err.message, 'error');
       }
     }
 
-    // Initialize on page load
+    function toggleSetupSection() {
+      const body = document.getElementById('setupSectionBody');
+      const icon = document.getElementById('setupToggleIcon');
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        icon.textContent = 'Hide Settings ▲';
+      } else {
+        body.classList.add('hidden');
+        icon.textContent = 'Show Settings ▼';
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('cfgProjectName').value = state.project.project_name || 'test_project';
+      document.getElementById('cfgQuality').value = state.project.quality || 'standard';
+      document.getElementById('cfgPauseBetween').value = state.project.pause_between ?? 0.5;
+      document.getElementById('cfgPauseBetweenLabel').textContent = `${(state.project.pause_between ?? 0.5).toFixed(1)}s`;
+      document.getElementById('cfgCombine').value = state.project.combine !== false ? 'true' : 'false';
+
+      renderCharacters();
+      renderLines();
+    }
+
     window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>

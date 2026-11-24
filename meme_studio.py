@@ -47,6 +47,9 @@ AUDIO_DIR = os.path.join(PROJECT_ROOT, "assets", "audios")
 WEB_DIR = os.path.join(PROJECT_ROOT, "web")
 RECORDINGS_DIR = os.path.join(PROJECT_ROOT, "recordings")
 os.makedirs(RECORDINGS_DIR, exist_ok=True)
+AVATARS_DIR = os.path.join(PROJECT_ROOT, "assets", "avatars")
+os.makedirs(AVATARS_DIR, exist_ok=True)
+TEST_DIR = os.path.join(PROJECT_ROOT, "test")
 
 # Filter presets
 FX_PRESETS = {
@@ -276,6 +279,208 @@ async def save_project(payload: dict):
     with open(full_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     return {"success": True, "path": path}
+
+
+@app.get("/api/scripts/tree")
+async def get_scripts_tree(q: Optional[str] = Query(None)):
+    """
+    Returns folder-structured script list with metadata (character count, line count, modified time).
+    """
+    jsons_dir = os.path.join(PROJECT_ROOT, "jsons")
+    result = {"folders": {}, "root_files": []}
+
+    def process_file(full_path, folder_name=""):
+        try:
+            rel_p = os.path.relpath(full_path, PROJECT_ROOT)
+            with open(full_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            chars = [c.get("name") for c in data.get("chars", []) if isinstance(c, dict) and c.get("name")]
+            lines_count = len(data.get("script", []))
+            project_name = data.get("project_name") or os.path.basename(full_path)
+            stat = os.stat(full_path)
+
+            if q:
+                query = q.lower()
+                matches = (query in os.path.basename(full_path).lower() or
+                           query in folder_name.lower() or
+                           query in project_name.lower() or
+                           any(query in str(c).lower() for c in chars))
+                if not matches:
+                    return None
+
+            return {
+                "name": os.path.basename(full_path),
+                "path": rel_p,
+                "project_name": project_name,
+                "lines_count": lines_count,
+                "chars": chars,
+                "modified": int(stat.st_mtime),
+                "size_kb": round(stat.st_size / 1024.0, 1)
+            }
+        except Exception:
+            return None
+
+    # Check root jsons
+    for f in os.listdir(PROJECT_ROOT):
+        if f.endswith(".json") and f not in ("package.json", "tsconfig.json"):
+            item = process_file(os.path.join(PROJECT_ROOT, f), "")
+            if item:
+                result["root_files"].append(item)
+
+    # Check jsons/ folder hierarchy
+    if os.path.isdir(jsons_dir):
+        for root, dirs, files in os.walk(jsons_dir):
+            rel_folder = os.path.relpath(root, jsons_dir)
+            if rel_folder == ".":
+                folder_key = "jsons"
+            else:
+                folder_key = f"jsons/{rel_folder}"
+
+            folder_items = []
+            for f in sorted(files):
+                if f.endswith(".json"):
+                    item = process_file(os.path.join(root, f), folder_key)
+                    if item:
+                        folder_items.append(item)
+            if folder_items or (not q and rel_folder != "."):
+                result["folders"][folder_key] = {
+                    "folder": folder_key,
+                    "rel_folder": rel_folder if rel_folder != "." else "root",
+                    "files": folder_items
+                }
+
+    return result
+
+
+@app.get("/api/avatar")
+async def get_avatar(file: str = Query("default.png")):
+    filename = os.path.basename(file)
+    target = os.path.join(AVATARS_DIR, filename)
+    if not os.path.isfile(target):
+        target = os.path.join(AVATARS_DIR, "default.png")
+    if not os.path.isfile(target):
+        raise HTTPException(status_code=404, detail="Avatar not found")
+    return FileResponse(target, media_type="image/png")
+
+
+@app.post("/api/upload/avatar")
+async def upload_avatar(
+    avatar: UploadFile = File(...),
+    char_name: str = Form("character")
+):
+    safe_name = re.sub(r'[^a-zA-Z0-9_\-]', '_', char_name.lower())
+    timestamp = int(time.time())
+    ext = os.path.splitext(avatar.filename)[1].lower()
+    if ext not in (".png", ".jpg", ".jpeg", ".webp"):
+        ext = ".png"
+    filename = f"{safe_name}_{timestamp}{ext}"
+    dest = os.path.join(AVATARS_DIR, filename)
+
+    with open(dest, "wb") as f:
+        shutil.copyfileobj(avatar.file, f)
+
+    if ext != ".png":
+        try:
+            from PIL import Image
+            png_dest = os.path.join(AVATARS_DIR, f"{safe_name}_{timestamp}.png")
+            im = Image.open(dest).convert("RGBA")
+            im.save(png_dest, "PNG")
+            try:
+                os.remove(dest)
+            except Exception:
+                pass
+            filename = f"{safe_name}_{timestamp}.png"
+        except Exception:
+            pass
+
+    return {
+        "success": True,
+        "filename": filename,
+        "avatar_url": f"/api/avatar?file={filename}"
+    }
+
+
+@app.get("/api/library")
+async def get_audio_library():
+    """
+    Scans test/ and other output directories for completed dialogue audio and clips.
+    """
+    library = []
+
+    if os.path.isdir(TEST_DIR):
+        for entry in sorted(os.listdir(TEST_DIR)):
+            entry_path = os.path.join(TEST_DIR, entry)
+            if os.path.isdir(entry_path):
+                proj_name = entry
+                summary_file = os.path.join(entry_path, "project_summary.json")
+                summary_data = {}
+                if os.path.isfile(summary_file):
+                    try:
+                        with open(summary_file, "r", encoding="utf-8") as sf:
+                            summary_data = json.load(sf)
+                    except Exception:
+                        pass
+
+                full_mp3_path = None
+                clips = []
+                for f in sorted(os.listdir(entry_path)):
+                    if f.endswith(".mp3") or f.endswith(".wav"):
+                        f_path = os.path.join(entry_path, f)
+                        rel_f = os.path.relpath(f_path, PROJECT_ROOT)
+                        if f.endswith("_full.mp3"):
+                            full_mp3_path = f_path
+                        else:
+                            clips.append({
+                                "filename": f,
+                                "path": rel_f,
+                                "url": f"/api/audio/file?path={rel_f}",
+                                "size_kb": round(os.path.getsize(f_path) / 1024.0, 1)
+                            })
+
+                if not full_mp3_path and os.path.isfile(os.path.join(entry_path, f"{proj_name}.mp3")):
+                    full_mp3_path = os.path.join(entry_path, f"{proj_name}.mp3")
+
+                stat = os.stat(entry_path)
+                full_stat = os.stat(full_mp3_path) if full_mp3_path else None
+
+                library.append({
+                    "project_name": summary_data.get("project_name") or proj_name,
+                    "folder": os.path.relpath(entry_path, PROJECT_ROOT),
+                    "modified": int(full_stat.st_mtime if full_stat else stat.st_mtime),
+                    "created_at": summary_data.get("created_at") or "",
+                    "quality": summary_data.get("quality") or "standard",
+                    "total_lines": summary_data.get("total_lines") or len(clips),
+                    "full_mp3": {
+                        "filename": os.path.basename(full_mp3_path),
+                        "path": os.path.relpath(full_mp3_path, PROJECT_ROOT),
+                        "url": f"/api/audio/file?path={os.path.relpath(full_mp3_path, PROJECT_ROOT)}",
+                        "size_mb": round(os.path.getsize(full_mp3_path) / (1024.0 * 1024.0), 2),
+                    } if full_mp3_path else None,
+                    "summary_files": summary_data.get("files", []),
+                    "clips": clips
+                })
+
+        root_test_full = os.path.join(TEST_DIR, "test_full.mp3")
+        if os.path.isfile(root_test_full):
+            rel_f = os.path.relpath(root_test_full, PROJECT_ROOT)
+            library.insert(0, {
+                "project_name": "test_root",
+                "folder": "test",
+                "modified": int(os.path.getmtime(root_test_full)),
+                "created_at": "",
+                "quality": "standard",
+                "total_lines": 0,
+                "full_mp3": {
+                    "filename": "test_full.mp3",
+                    "path": rel_f,
+                    "url": f"/api/audio/file?path={rel_f}",
+                    "size_mb": round(os.path.getsize(root_test_full) / (1024.0 * 1024.0), 2)
+                },
+                "summary_files": [],
+                "clips": []
+            })
+
+    return {"projects": library}
 
 
 @app.post("/api/upload/audio")
