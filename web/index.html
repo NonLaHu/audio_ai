@@ -813,15 +813,28 @@
     function renderModeSpecificSection(idx, line) {
       const mode = line.mode || 'tts';
       if (mode === 'record') {
+        const hasWebRTC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
         return `
           <div class="space-y-3">
+            <!-- Hidden Native Mobile Microphone Capture Input (Works on all mobile OS over HTTP/HTTPS) -->
+            <input type="file" id="mobileRecInput_${idx}" accept="audio/*" capture="microphone" class="hidden" onchange="uploadAudioFile(${idx}, this.files[0])">
+
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
               
-              <!-- Prominent Record Mic Trigger Button -->
-              <button id="btnRec_${idx}" onclick="toggleRecording(${idx})" class="py-2.5 px-4 bg-red-600 hover:bg-red-500 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-red-600/20">
-                <span id="recPing_${idx}" class="w-2.5 h-2.5 rounded-full bg-white shrink-0" style="display:none;"></span>
-                <span id="recText_${idx}">🔴 Tap to Record Voice</span>
-              </button>
+              <!-- Buttons Area -->
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Record Mic Trigger Button -->
+                <button id="btnRec_${idx}" onclick="toggleRecording(${idx})" class="flex-1 sm:flex-initial py-2.5 px-4 bg-red-600 hover:bg-red-500 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-red-600/20">
+                  <span id="recPing_${idx}" class="w-2.5 h-2.5 rounded-full bg-white shrink-0" style="display:none;"></span>
+                  <span id="recText_${idx}">🔴 Tap to Record Voice</span>
+                </button>
+
+                <!-- Dedicated Native Phone Voice App Button -->
+                <button onclick="document.getElementById('mobileRecInput_${idx}').click()" title="Record using your phone's native Voice Recorder app" class="py-2.5 px-3 bg-surface-800 hover:bg-surface-750 active:scale-95 text-gray-200 hover:text-white rounded-xl text-xs font-semibold border border-gray-700/80 transition flex items-center justify-center space-x-1.5">
+                  <span>📱</span>
+                  <span>Phone Voice App</span>
+                </button>
+              </div>
 
               <!-- Live Elapsed Timer & Animated Soundwaves -->
               <div class="flex items-center justify-center space-x-3 bg-surface-900 px-3 py-1.5 rounded-xl border border-gray-800">
@@ -836,6 +849,15 @@
                 <span id="recTimer_${idx}" class="text-xs font-mono font-bold text-gray-200">00:00</span>
               </div>
             </div>
+
+            ${!hasWebRTC ? `
+            <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 flex items-start space-x-2">
+              <span class="text-sm shrink-0">💡</span>
+              <div class="leading-relaxed">
+                <strong>Android HTTP Notice:</strong> Android Chrome disables live browser WebRTC streaming on insecure HTTP addresses. Tapping <strong>"🔴 Tap to Record Voice"</strong> or <strong>"📱 Phone Voice App"</strong> will open your phone's built-in Voice Recorder app directly!
+              </div>
+            </div>
+            ` : ''}
 
             <!-- Preview Recorded Audio Player -->
             <div id="rawPreview_${idx}" class="${line.recorded_path ? '' : 'hidden'} bg-surface-900/80 p-2.5 rounded-xl border border-gray-800">
@@ -934,6 +956,19 @@
     }
 
     async function startRecording(idx) {
+      // Check if browser allows live WebRTC getUserMedia in this context
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const mobileInput = document.getElementById(`mobileRecInput_${idx}`);
+        if (mobileInput) {
+          showToast('Opening phone voice recorder...', 'info');
+          mobileInput.click();
+          return;
+        } else {
+          showToast('Microphone streaming requires HTTPS or Chrome flag on Android.', 'error');
+          return;
+        }
+      }
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mediaRecorder = new MediaRecorder(stream);

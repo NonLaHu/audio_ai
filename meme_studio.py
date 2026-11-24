@@ -526,18 +526,70 @@ async def get_audio_file(path: str = Query(...)):
     return FileResponse(full_path, media_type=media_type)
 
 
+def get_lan_ip():
+    """Detects local network IP address."""
+    try:
+        res = subprocess.run(["ip", "-4", "route", "get", "1.1.1.1"], capture_output=True, text=True)
+        for line in res.stdout.splitlines():
+            parts = line.split()
+            if "src" in parts:
+                return parts[parts.index("src") + 1]
+    except Exception:
+        pass
+    return "127.0.0.1"
+
+
+def ensure_ssl_certs():
+    """Generates self-signed SSL certificate for local HTTPS."""
+    certs_dir = os.path.join(PROJECT_ROOT, "certs")
+    os.makedirs(certs_dir, exist_ok=True)
+    cert_path = os.path.join(certs_dir, "cert.pem")
+    key_path = os.path.join(certs_dir, "key.pem")
+    if not (os.path.isfile(cert_path) and os.path.isfile(key_path)):
+        print("[SSL] Generating self-signed SSL certificate for mobile HTTPS access...")
+        cmd = [
+            "openssl", "req", "-x509", "-newkey", "rsa:2048",
+            "-keyout", key_path, "-out", cert_path,
+            "-days", "365", "-nodes",
+            "-subj", "/CN=MemeStudioLocal"
+        ]
+        subprocess.run(cmd, check=True, capture_output=True)
+    return cert_path, key_path
+
+
 def main():
     parser = argparse.ArgumentParser(description="Meme Studio Web GUI")
     parser.add_argument("--port", type=int, default=5050, help="Port to run web server on (default: 5050)")
     parser.add_argument("--host", default="0.0.0.0", help="Host address (default: 0.0.0.0)")
+    parser.add_argument("--ssl", action="store_true", help="Enable HTTPS with self-signed SSL for mobile microphone WebRTC")
+    parser.add_argument("--ssl-cert", default=None, help="Path to SSL certificate file")
+    parser.add_argument("--ssl-key", default=None, help="Path to SSL private key file")
     args = parser.parse_args()
+
+    use_ssl = args.ssl or bool(args.ssl_cert)
+    protocol = "https" if use_ssl else "http"
+    lan_ip = get_lan_ip()
 
     print("=" * 72)
     print("  MEME AUDIO STUDIO - WEB GUI & BACKEND")
-    print(f"  URL: http://localhost:{args.port}")
+    print(f"  Local URL:   {protocol}://localhost:{args.port}")
+    print(f"  Phone/LAN:   {protocol}://{lan_ip}:{args.port}")
+    if use_ssl:
+        print("  [SSL Active] Mobile in-browser microphone (WebRTC) is enabled!")
+        print("  (Accept the self-signed certificate warning once in your phone browser)")
+    else:
+        print("  [HTTP Active] Live browser mic requires HTTPS on mobile. Use --ssl or the")
+        print("  built-in 'Phone Voice App' fallback button.")
     print("=" * 72)
 
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    if use_ssl:
+        cert_path = args.ssl_cert
+        key_path = args.ssl_key
+        if not cert_path or not key_path:
+            cert_path, key_path = ensure_ssl_certs()
+        uvicorn.run(app, host=args.host, port=args.port, ssl_certfile=cert_path, ssl_keyfile=key_path, log_level="info")
+    else:
+        uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 
 if __name__ == "__main__":

@@ -51,6 +51,7 @@ recordings/
 jsons/
 
 # Temporary / OS / IDE files
+certs/
 *.log
 *.tmp
 .DS_Store
