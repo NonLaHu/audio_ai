@@ -47,6 +47,8 @@ assets/config.json
 .applio-update/
 outputs/
 test/
+recordings/
+jsons/
 
 # Temporary / OS / IDE files
 *.log

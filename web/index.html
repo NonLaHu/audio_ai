@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Audio Studio</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+            },
+            surface: {
+              800: '#1e1e24',
+              850: '#18181f',
+              900: '#121217',
+              950: '#0c0c0f'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #121217; }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b3b4d; }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .recording-pulse {
+      animation: pulse-ring 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-gray-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP HEADER NAVBAR -->
+  <header class="bg-surface-900 border-b border-gray-800 sticky top-0 z-40 px-6 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+        <span class="text-xl">🎙️</span>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-white tracking-wide flex items-center space-x-2">
+          <span>Meme Audio Studio</span>
+          <span class="text-xs bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full border border-brand-500/30">v2.0</span>
+        </h1>
+        <p class="text-xs text-gray-400">Multi-Character Voice Acting & Dialogue Generator</p>
+      </div>
+    </div>
+
+    <!-- Project Switcher & Actions -->
+    <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-2 bg-surface-850 px-3 py-1.5 rounded-lg border border-gray-800">
+        <span class="text-xs text-gray-400">Load Script:</span>
+        <select id="projectSelect" onchange="onProjectSelectChange()" class="bg-surface-900 text-sm text-gray-200 border border-gray-700 rounded px-2 py-1 focus:outline-none focus:border-brand-500 max-w-[220px]">
+          <option value="">Select a JSON...</option>
+        </select>
+      </div>
+
+      <button onclick="openJsonModal()" class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg border border-gray-700 transition flex items-center space-x-1.5">
+        <span>📝</span>
+        <span>Edit JSON</span>
+      </button>
+
+      <button onclick="saveProjectJson()" class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg border border-gray-700 transition flex items-center space-x-1.5">
+        <span>💾</span>
+        <span>Save JSON</span>
+      </button>
+
+      <button id="btnGenerateAll" onclick="generateAll()" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white rounded-lg shadow-lg shadow-brand-600/30 transition flex items-center space-x-2">
+        <span>⚡</span>
+        <span>Generate All Lines</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+
+    <!-- PROJECT & CHARACTERS DRAWER -->
+    <section class="bg-surface-900 border border-gray-800 rounded-2xl p-5 shadow-lg space-y-5">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-lg">⚙️</span>
+          <h2 class="text-sm font-semibold text-gray-200 uppercase tracking-wider">Project & Cast Setup</h2>
+        </div>
+        <button onclick="toggleSetupSection()" class="text-xs text-gray-400 hover:text-gray-200">
+          <span id="setupToggleIcon">Hide Settings ▲</span>
+        </button>
+      </div>
+
+      <div id="setupSectionBody" class="space-y-5">
+        <!-- Global Settings -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Project Name (Output Folder)</label>
+            <input type="text" id="cfgProjectName" value="test_project" onchange="state.project.project_name=this.value" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-brand-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">MP3 Quality Preset</label>
+            <select id="cfgQuality" onchange="state.project.quality=this.value" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-brand-500 focus:outline-none">
+              <option value="standard" selected>Standard (~190k VBR - Best Balance)</option>
+              <option value="compact">Compact (~150k VBR - Smaller Size)</option>
+              <option value="128k">128 kbps (CBR Streaming)</option>
+              <option value="320k">320 kbps (CBR Max Quality)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Pause Between Lines (seconds)</label>
+            <input type="number" step="0.1" id="cfgPauseBetween" value="0.5" onchange="state.project.pause_between=parseFloat(this.value)" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-brand-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Stitch Full Conversation?</label>
+            <select id="cfgCombine" onchange="state.project.combine=(this.value==='true')" class="w-full bg-surface-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-brand-500 focus:outline-none">
+              <option value="true" selected>Yes, generate &lt;name&gt;_full.mp3</option>
+              <option value="false">No, individual clips only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Characters List -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Cast Characters & Voice Models</h3>
+            <button onclick="addCharacter()" class="px-2.5 py-1 text-xs bg-brand-600/30 hover:bg-brand-600/50 text-brand-300 rounded border border-brand-500/40 transition">
+              + Add Character
+            </button>
+          </div>
+          <div id="charactersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIALOGUE SCRIPT STUDIO BOARD -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+            <span>🎬 Dialogue Script</span>
+            <span id="lineCountBadge" class="text-xs bg-gray-800 text-gray-300 px-2 py-0.5 rounded-full font-mono">0 lines</span>
+          </h2>
+          <p class="text-xs text-gray-400">Choose between TTS or recording real voice acting for each line in real-time.</p>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button onclick="addLine()" class="px-3 py-1.5 text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white rounded-lg transition shadow-md flex items-center space-x-1.5">
+            <span>➕</span>
+            <span>Add Dialogue Line</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dialogue Lines List -->
+      <div id="linesContainer" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="pt-2 text-center">
+        <button onclick="addLine()" class="w-full py-4 border-2 border-dashed border-gray-800 hover:border-brand-500/50 hover:bg-brand-950/20 text-gray-400 hover:text-brand-300 rounded-2xl text-sm font-medium transition flex items-center justify-center space-x-2">
+          <span>➕</span>
+          <span>Add New Dialogue Line</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MASTER AUDIO PLAYER BAR -->
+    <section id="masterPlayerCard" class="bg-gradient-to-r from-surface-900 via-surface-850 to-surface-900 border border-brand-500/30 rounded-2xl p-5 shadow-xl hidden">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-2xl">
+            🎧
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center space-x-2">
+              <span id="masterTitle">Full Stitched Conversation</span>
+              <span class="text-xs bg-green-500/20 text-green-400 border border-green-500/30 px-2 py-0.5 rounded-full font-mono">Ready</span>
+            </h3>
+            <p id="masterMeta" class="text-xs text-gray-400">Duration: 0.0s | Size: 0.0 MB</p>
+          </div>
+        </div>
+
+        <div class="flex-1 max-w-lg">
+          <audio id="masterAudioPlayer" controls class="w-full h-10 rounded-lg bg-surface-950"></audio>
+        </div>
+
+        <div>
+          <a id="btnDownloadMaster" href="#" download class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-lg shadow-md transition flex items-center space-x-1.5">
+            <span>⬇️</span>
+            <span>Download Full MP3</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JSON CODE MODAL -->
+  <div id="jsonModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-900 border border-gray-800 rounded-2xl max-w-3xl w-full p-6 shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3 mb-4">
+        <h3 class="text-base font-bold text-white flex items-center space-x-2">
+          <span>📝 Raw Project JSON</span>
+        </h3>
+        <button onclick="closeJsonModal()" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-gray-400 mb-2">Paste or edit your project JSON directly below, then click "Apply JSON".</p>
+      <textarea id="jsonModalTextarea" class="flex-1 bg-surface-950 border border-gray-800 rounded-xl p-3 font-mono text-xs text-gray-300 focus:outline-none focus:border-brand-500 resize-none h-96"></textarea>
+      <div class="flex items-center justify-end space-x-3 mt-4 pt-3 border-t border-gray-800">
+        <button onclick="closeJsonModal()" class="px-4 py-2 text-xs text-gray-400 hover:text-white">Cancel</button>
+        <button onclick="applyJsonModal()" class="px-4 py-2 text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white rounded-lg shadow transition">Apply JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // Global Application State
+    const state = {
+      models: [],
+      voices: [],
+      project: {
+        project_name: "test_project",
+        output_dir: ".",
+        combine: true,
+        pause_between: 0.5,
+        quality: "standard",
+        chars: [
+          { name: "miku", model: "HatsuneMikuOv2", pitch: 10, tts_voice: "en-US-AnaNeural", speed: "+0%", volume: 0.0 },
+          { name: "corpse", model: "CorpseHusband", pitch: -10, tts_voice: "en-US-ChristopherNeural", speed: "-5%", volume: 0.0 }
+        ],
+        script: [
+          { author: "miku", script: "Hello world! This is Miku in the new studio.", mode: "tts", pitch: 10, volume: 0.0, speed: "+0%", filter: "none", pause_after: 0.5 },
+          { author: "corpse", script: "And this is Corpse Husband on the other end.", mode: "tts", pitch: -10, volume: 0.0, speed: "-5%", filter: "none", pause_after: 0.5 }
+        ]
+      },
+      currentRecordings: {} // line_index -> { mediaRecorder, audioChunks, stream, timerInterval, elapsed }
+    };
+
+    // Filter labels
+    const filterOptions = [
+      { id: "none", label: "None (Clean)" },
+      { id: "telephone", label: "Telephone 📞 (Helpdesk Call)" },
+      { id: "radio", label: "Radio 📻 (Vintage Broadcast)" },
+      { id: "walkie_talkie", label: "Walkie-Talkie 📟" },
+      { id: "reverb", label: "Reverb 🏛️ (Large Room)" },
+      { id: "whisper", label: "Whisper 🤫 (High-Pass Air)" },
+      { id: "robot", label: "Robot 🤖 (Flanger Effect)" },
+      { id: "bass_boost", label: "Bass Boost 🔊" },
+      { id: "muffled", label: "Muffled 🪟 (Through Wall)" }
+    ];
+
+    // Initialization
+    async function init() {
+      await loadModels();
+      await loadVoices();
+      await loadProjectList();
+      renderAll();
+    }
+
+    async function loadModels() {
+      try {
+        const res = await fetch('/api/models');
+        const data = await res.json();
+        state.models = data.models || [];
+      } catch (err) {
+        console.error('Failed to load models:', err);
+      }
+    }
+
+    async function loadVoices() {
+      try {
+        const res = await fetch('/api/voices');
+        const data = await res.json();
+        state.voices = data.popular || [];
+      } catch (err) {
+        console.error('Failed to load voices:', err);
+      }
+    }
+
+    async function loadProjectList() {
+      try {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        const select = document.getElementById('projectSelect');
+        select.innerHTML = '<option value="">-- Choose Existing Script --</option>';
+        (data.projects || []).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.path;
+          opt.textContent = p.name;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Failed to list projects:', err);
+      }
+    }
+
+    async function onProjectSelectChange() {
+      const path = document.getElementById('projectSelect').value;
+      if (!path) return;
+      try {
+        const res = await fetch(`/api/project/load?path=${encodeURIComponent(path)}`);
+        const result = await res.json();
+        if (result.success && result.data) {
+          state.project = result.data;
+          renderAll();
+        }
+      } catch (err) {
+        alert('Error loading project: ' + err.message);
+      }
+    }
+
+    // Render Full UI
+    function renderAll() {
+      // Sync global inputs
+      document.getElementById('cfgProjectName').value = state.project.project_name || 'test_project';
+      document.getElementById('cfgQuality').value = state.project.quality || 'standard';
+      document.getElementById('cfgPauseBetween').value = state.project.pause_between ?? 0.5;
+      document.getElementById('cfgCombine').value = state.project.combine !== false ? 'true' : 'false';
+
+      renderCharacters();
+      renderLines();
+    }
+
+    function toggleSetupSection() {
+      const body = document.getElementById('setupSectionBody');
+      const icon = document.getElementById('setupToggleIcon');
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        icon.textContent = 'Hide Settings ▲';
+      } else {
+        body.classList.add('hidden');
+        icon.textContent = 'Show Settings ▼';
+      }
+    }
+
+    // Render Characters Cards
+    function renderCharacters() {
+      const container = document.getElementById('charactersContainer');
+      container.innerHTML = '';
+      (state.project.chars || []).forEach((c, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-surface-950 border border-gray-800 rounded-xl p-3.5 space-y-2 relative";
+        
+        // Model Options HTML
+        let modelOptions = '<option value="">(TTS Only, No RVC)</option>';
+        state.models.forEach(m => {
+          const sel = (c.model && (c.model.toLowerCase() === m.name.toLowerCase() || c.model.toLowerCase() === m.folder.toLowerCase())) ? 'selected' : '';
+          modelOptions += `<option value="${m.name}" ${sel}>${m.name} (${m.size_mb}MB)</option>`;
+        });
+
+        // Voice Options HTML
+        let voiceOptions = '';
+        state.voices.forEach(v => {
+          const sel = (c.tts_voice === v.id) ? 'selected' : '';
+          voiceOptions += `<option value="${v.id}" ${sel}>${v.label}</option>`;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <input type="text" value="${c.name || ''}" onchange="state.project.chars[${idx}].name=this.value; renderLines();" placeholder="Character alias" class="bg-surface-900 border border-gray-800 rounded px-2 py-1 text-xs font-bold text-brand-300 w-28 focus:outline-none focus:border-brand-500">
+            <button onclick="removeCharacter(${idx})" class="text-gray-500 hover:text-red-400 text-xs px-1">✕</button>
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">RVC Voice Model</label>
+            <select onchange="state.project.chars[${idx}].model=this.value" class="w-full bg-surface-900 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200 focus:outline-none focus:border-brand-500">
+              ${modelOptions}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Base Pitch</label>
+              <input type="number" value="${c.pitch ?? 0}" onchange="state.project.chars[${idx}].pitch=parseInt(this.value)" class="w-full bg-surface-900 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Gain (dB)</label>
+              <input type="number" step="0.5" value="${c.volume ?? 0.0}" onchange="state.project.chars[${idx}].volume=parseFloat(this.value)" class="w-full bg-surface-900 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Base TTS Voice</label>
+            <select onchange="state.project.chars[${idx}].tts_voice=this.value" class="w-full bg-surface-900 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200 focus:outline-none focus:border-brand-500">
+              ${voiceOptions}
+            </select>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addCharacter() {
+      state.project.chars = state.project.chars || [];
+      const newIdx = state.project.chars.length + 1;
+      const defaultModel = state.models[0]?.name || "HatsuneMikuOv2";
+      state.project.chars.push({
+        name: `char${newIdx}`,
+        model: defaultModel,
+        pitch: 0,
+        tts_voice: "en-US-AnaNeural",
+        speed: "+0%",
+        volume: 0.0
+      });
+      renderCharacters();
+      renderLines();
+    }
+
+    function removeCharacter(idx) {
+      state.project.chars.splice(idx, 1);
+      renderCharacters();
+      renderLines();
+    }
+
+    // Render Dialogue Lines
+    function renderLines() {
+      const container = document.getElementById('linesContainer');
+      container.innerHTML = '';
+      const script = state.project.script || [];
+      document.getElementById('lineCountBadge').textContent = `${script.length} lines`;
+
+      script.forEach((line, idx) => {
+        const mode = line.mode || 'tts';
+        const card = document.createElement('div');
+        card.id = `lineCard_${idx}`;
+        card.className = "bg-surface-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-4.5 shadow-md space-y-3 transition";
+
+        // Character Select Options
+        let charOptions = '';
+        (state.project.chars || []).forEach(c => {
+          const sel = (line.author && line.author.toLowerCase() === c.name.toLowerCase()) ? 'selected' : '';
+          charOptions += `<option value="${c.name}" ${sel}>${c.name}</option>`;
+        });
+
+        // Filter Options
+        let fxOptionsHtml = '';
+        filterOptions.forEach(f => {
+          const sel = (line.filter === f.id) ? 'selected' : '';
+          fxOptionsHtml += `<option value="${f.id}" ${sel}>${f.label}</option>`;
+        });
+
+        card.innerHTML = `
+          <!-- Header Row -->
+          <div class="flex items-center justify-between border-b border-gray-800/80 pb-2.5">
+            <div class="flex items-center space-x-2.5">
+              <span class="text-xs font-mono font-bold bg-surface-950 text-gray-400 px-2 py-0.5 rounded border border-gray-800">#${idx + 1}</span>
+              <div class="flex items-center space-x-1.5">
+                <span class="text-xs text-gray-400">Speaker:</span>
+                <select onchange="updateLine(${idx}, 'author', this.value)" class="bg-surface-950 border border-gray-800 text-brand-300 font-bold rounded px-2.5 py-1 text-xs focus:outline-none focus:border-brand-500">
+                  ${charOptions}
+                </select>
+              </div>
+            </div>
+
+            <!-- Mode Selector (TTS default vs Record Mic vs Upload File) -->
+            <div class="flex items-center bg-surface-950 p-1 rounded-xl border border-gray-800">
+              <button onclick="setLineMode(${idx}, 'tts')" class="px-2.5 py-1 text-xs rounded-lg font-medium transition flex items-center space-x-1 ${mode === 'tts' ? 'bg-brand-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}">
+                <span>🔊</span>
+                <span>TTS</span>
+              </button>
+              <button onclick="setLineMode(${idx}, 'record')" class="px-2.5 py-1 text-xs rounded-lg font-medium transition flex items-center space-x-1 ${mode === 'record' ? 'bg-red-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}">
+                <span>🎙️</span>
+                <span>Record Mic</span>
+              </button>
+              <button onclick="setLineMode(${idx}, 'file')" class="px-2.5 py-1 text-xs rounded-lg font-medium transition flex items-center space-x-1 ${mode === 'file' ? 'bg-indigo-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}">
+                <span>📁</span>
+                <span>Upload</span>
+              </button>
+            </div>
+
+            <!-- Line Action Buttons -->
+            <div class="flex items-center space-x-1">
+              <button onclick="moveLine(${idx}, -1)" title="Move Up" class="p-1 text-gray-500 hover:text-gray-200 text-xs">▲</button>
+              <button onclick="moveLine(${idx}, 1)" title="Move Down" class="p-1 text-gray-500 hover:text-gray-200 text-xs">▼</button>
+              <button onclick="duplicateLine(${idx})" title="Duplicate Line" class="p-1 text-gray-500 hover:text-gray-200 text-xs">📋</button>
+              <button onclick="removeLine(${idx})" title="Delete Line" class="p-1 text-gray-500 hover:text-red-400 text-xs">✕</button>
+            </div>
+          </div>
+
+          <!-- Body: Script or Recording Input -->
+          <div class="space-y-3">
+            <!-- Text area (always useful for captions and TTS) -->
+            <div>
+              <textarea onchange="updateLine(${idx}, 'script', this.value)" placeholder="Enter dialogue line text..." rows="2" class="w-full bg-surface-950 border border-gray-800 rounded-xl p-3 text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-brand-500 resize-y">${line.script || ''}</textarea>
+            </div>
+
+            <!-- Mode Specific Component -->
+            <div class="bg-surface-950/60 rounded-xl p-3 border border-gray-800/60">
+              ${renderModeSpecificSection(idx, line)}
+            </div>
+          </div>
+
+          <!-- Line Tuning Settings Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 border-t border-gray-800/50">
+            <div>
+              <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Pitch Offset</label>
+              <input type="number" value="${line.pitch ?? 0}" onchange="updateLine(${idx}, 'pitch', parseInt(this.value))" class="w-full bg-surface-950 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Gain (dB)</label>
+              <input type="number" step="0.5" value="${line.volume ?? 0.0}" onchange="updateLine(${idx}, 'volume', parseFloat(this.value))" class="w-full bg-surface-950 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Filter Preset</label>
+              <select onchange="updateLine(${idx}, 'filter', this.value)" class="w-full bg-surface-950 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200">
+                ${fxOptionsHtml}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Pause After (s)</label>
+              <input type="number" step="0.1" value="${line.pause_after ?? 0.5}" onchange="updateLine(${idx}, 'pause_after', parseFloat(this.value))" class="w-full bg-surface-950 border border-gray-800 rounded px-2 py-1 text-xs text-gray-200">
+            </div>
+          </div>
+
+          <!-- Bottom Action Row (Convert & Preview Player) -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <button id="btnConvert_${idx}" onclick="generateLine(${idx})" class="w-full sm:w-auto px-4 py-2 text-xs font-semibold bg-brand-600/80 hover:bg-brand-600 text-white rounded-lg shadow transition flex items-center justify-center space-x-1.5">
+              <span>⚡</span>
+              <span>Convert Line with RVC</span>
+            </button>
+
+            <!-- Inline Audio Player for this converted line -->
+            <div id="playerBox_${idx}" class="w-full sm:flex-1 max-w-md ${line.generated_url ? '' : 'hidden'}">
+              <audio id="audio_${idx}" controls src="${line.generated_url || ''}" class="w-full h-8 rounded bg-surface-950"></audio>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderModeSpecificSection(idx, line) {
+      const mode = line.mode || 'tts';
+      if (mode === 'record') {
+        return `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+              <button id="btnRec_${idx}" onclick="toggleRecording(${idx})" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold transition flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping" id="recPing_${idx}" style="display:none;"></span>
+                <span id="recText_${idx}">🔴 Record from Microphone</span>
+              </button>
+              <span id="recTimer_${idx}" class="text-xs font-mono text-gray-400">00:00</span>
+            </div>
+
+            <!-- Recorded Raw Audio Preview -->
+            <div id="rawPreview_${idx}" class="flex-1 max-w-xs ${line.recorded_path ? '' : 'hidden'}">
+              <span class="text-[10px] text-gray-500 uppercase block mb-0.5">Your Voice Recording:</span>
+              <audio id="rawAudio_${idx}" controls src="${line.recorded_url || ''}" class="w-full h-8 rounded bg-surface-950"></audio>
+            </div>
+          </div>
+        `;
+      } else if (mode === 'file') {
+        return `
+          <div class="flex items-center space-x-3">
+            <input type="file" accept="audio/*" onchange="uploadAudioFile(${idx}, this.files[0])" class="text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+            <div id="filePreview_${idx}" class="flex-1 max-w-xs ${line.recorded_path ? '' : 'hidden'}">
+              <audio id="fileAudio_${idx}" controls src="${line.recorded_url || ''}" class="w-full h-8 rounded bg-surface-950"></audio>
+            </div>
+          </div>
+        `;
+      } else {
+        // Mode TTS
+        return `
+          <div class="flex items-center space-x-3 text-xs text-gray-400">
+            <span>✨ Mode: <strong>Edge-TTS</strong> will synthesize text using speaker's base voice before RVC conversion.</span>
+          </div>
+        `;
+      }
+    }
+
+    // Line Operations
+    function updateLine(idx, key, val) {
+      if (state.project.script[idx]) {
+        state.project.script[idx][key] = val;
+      }
+    }
+
+    function setLineMode(idx, mode) {
+      state.project.script[idx].mode = mode;
+      renderLines();
+    }
+
+    function addLine() {
+      state.project.script = state.project.script || [];
+      const defaultAuthor = state.project.chars[0]?.name || "miku";
+      state.project.script.push({
+        author: defaultAuthor,
+        script: "",
+        mode: "tts",
+        pitch: 0,
+        volume: 0.0,
+        filter: "none",
+        pause_after: 0.5
+      });
+      renderLines();
+    }
+
+    function removeLine(idx) {
+      state.project.script.splice(idx, 1);
+      renderLines();
+    }
+
+    function moveLine(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.project.script.length) return;
+      const tmp = state.project.script[idx];
+      state.project.script[idx] = state.project.script[target];
+      state.project.script[target] = tmp;
+      renderLines();
+    }
+
+    function duplicateLine(idx) {
+      const copy = JSON.parse(JSON.stringify(state.project.script[idx]));
+      state.project.script.splice(idx + 1, 0, copy);
+      renderLines();
+    }
+
+    // In-Browser Audio Recording via MediaRecorder API
+    async function toggleRecording(idx) {
+      const recState = state.currentRecordings[idx];
+      if (recState && recState.recording) {
+        // Stop recording
+        stopRecording(idx);
+      } else {
+        // Start recording
+        startRecording(idx);
+      }
+    }
+
+    async function startRecording(idx) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        const audioChunks = [];
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          await uploadRecordedBlob(idx, audioBlob);
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+
+        // UI Updates
+        document.getElementById(`btnRec_${idx}`).classList.replace('bg-red-600', 'bg-gray-800');
+        document.getElementById(`btnRec_${idx}`).classList.add('recording-pulse');
+        document.getElementById(`recText_${idx}`).textContent = '⏹️ Stop Recording';
+        document.getElementById(`recPing_${idx}`).style.display = 'inline-block';
+
+        let startTime = Date.now();
+        const timerInterval = setInterval(() => {
+          const s = Math.floor((Date.now() - startTime) / 1000);
+          const mm = String(Math.floor(s / 60)).padStart(2, '0');
+          const ss = String(s % 60).padStart(2, '0');
+          const timerEl = document.getElementById(`recTimer_${idx}`);
+          if (timerEl) timerEl.textContent = `${mm}:${ss}`;
+        }, 500);
+
+        state.currentRecordings[idx] = {
+          recording: true,
+          mediaRecorder,
+          audioChunks,
+          stream,
+          timerInterval
+        };
+      } catch (err) {
+        alert('Microphone error: ' + err.message);
+      }
+    }
+
+    function stopRecording(idx) {
+      const rec = state.currentRecordings[idx];
+      if (!rec) return;
+      clearInterval(rec.timerInterval);
+      rec.mediaRecorder.stop();
+      rec.recording = false;
+
+      // UI Updates
+      const btn = document.getElementById(`btnRec_${idx}`);
+      if (btn) {
+        btn.classList.replace('bg-gray-800', 'bg-red-600');
+        btn.classList.remove('recording-pulse');
+        document.getElementById(`recText_${idx}`).textContent = '🔴 Record Again';
+        document.getElementById(`recPing_${idx}`).style.display = 'none';
+      }
+    }
+
+    async function uploadRecordedBlob(idx, blob) {
+      const formData = new FormData();
+      formData.append('audio', blob, `mic_line_${idx + 1}.webm`);
+      formData.append('project_name', state.project.project_name || 'test');
+      formData.append('line_index', idx + 1);
+
+      try {
+        const res = await fetch('/api/upload/audio', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          state.project.script[idx].recorded_path = data.relative_path;
+          state.project.script[idx].recorded_url = data.audio_url;
+
+          // Update preview player
+          const previewBox = document.getElementById(`rawPreview_${idx}`);
+          const previewAudio = document.getElementById(`rawAudio_${idx}`);
+          if (previewBox && previewAudio) {
+            previewBox.classList.remove('hidden');
+            previewAudio.src = data.audio_url;
+          }
+        }
+      } catch (err) {
+        alert('Upload failed: ' + err.message);
+      }
+    }
+
+    async function uploadAudioFile(idx, file) {
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('audio', file);
+      formData.append('project_name', state.project.project_name || 'test');
+      formData.append('line_index', idx + 1);
+
+      try {
+        const res = await fetch('/api/upload/audio', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          state.project.script[idx].recorded_path = data.relative_path;
+          state.project.script[idx].recorded_url = data.audio_url;
+
+          const previewBox = document.getElementById(`filePreview_${idx}`);
+          const previewAudio = document.getElementById(`fileAudio_${idx}`);
+          if (previewBox && previewAudio) {
+            previewBox.classList.remove('hidden');
+            previewAudio.src = data.audio_url;
+          }
+        }
+      } catch (err) {
+        alert('File upload failed: ' + err.message);
+      }
+    }
+
+    // Line Generation with RVC
+    async function generateLine(idx) {
+      const line = state.project.script[idx];
+      const btn = document.getElementById(`btnConvert_${idx}`);
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ Converting...';
+      btn.disabled = true;
+
+      // Find character defaults
+      const charCfg = (state.project.chars || []).find(c => c.name.toLowerCase() === (line.author || '').toLowerCase()) || {};
+
+      const payload = {
+        project_name: state.project.project_name || 'test',
+        output_dir: state.project.output_dir || '.',
+        line_index: idx + 1,
+        author: line.author || 'narrator',
+        script: line.script || '',
+        mode: line.mode || 'tts',
+        audio_file: line.recorded_path,
+        model: line.model || charCfg.model || line.author,
+        pitch: line.pitch ?? charCfg.pitch ?? 0,
+        speed: line.speed || charCfg.speed || '+0%',
+        tts_voice: line.tts_voice || charCfg.tts_voice || 'en-US-AnaNeural',
+        volume: line.volume ?? charCfg.volume ?? 0.0,
+        filter: line.filter || 'none',
+        quality: state.project.quality || 'standard'
+      };
+
+      try {
+        const res = await fetch('/api/generate/line', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+          line.generated_url = result.audio_url;
+          const playerBox = document.getElementById(`playerBox_${idx}`);
+          const audioEl = document.getElementById(`audio_${idx}`);
+          playerBox.classList.remove('hidden');
+          audioEl.src = result.audio_url;
+          audioEl.play();
+        } else {
+          alert('Error: ' + (result.detail || 'Generation failed'));
+        }
+      } catch (err) {
+        alert('Generation failed: ' + err.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    // Generate All Lines & Master Track
+    async function generateAll() {
+      const btn = document.getElementById('btnGenerateAll');
+      btn.innerHTML = '⏳ Processing All...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/generate/full', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: state.project })
+        });
+        const result = await res.json();
+        if (result.success) {
+          // Update master player
+          document.getElementById('masterPlayerCard').classList.remove('hidden');
+          document.getElementById('masterTitle').textContent = result.master_filename;
+          document.getElementById('masterMeta').textContent = `Duration: ${result.duration_s}s | Size: ${result.size_mb} MB | Folder: ${result.folder_path}`;
+          const player = document.getElementById('masterAudioPlayer');
+          player.src = result.master_url;
+          player.play();
+
+          document.getElementById('btnDownloadMaster').href = result.master_url;
+
+          // Update individual line players
+          (result.lines || []).forEach((lineRes, i) => {
+            if (state.project.script[i]) {
+              state.project.script[i].generated_url = lineRes.audio_url;
+            }
+          });
+          renderLines();
+        } else {
+          alert('Error: ' + (result.detail || 'Full generation failed'));
+        }
+      } catch (err) {
+        alert('Master generation failed: ' + err.message);
+      } finally {
+        btn.innerHTML = '<span>⚡</span><span>Generate All Lines</span>';
+        btn.disabled = false;
+      }
+    }
+
+    // JSON Modal handling
+    function openJsonModal() {
+      document.getElementById('jsonModalTextarea').value = JSON.stringify(state.project, null, 2);
+      document.getElementById('jsonModal').classList.remove('hidden');
+    }
+
+    function closeJsonModal() {
+      document.getElementById('jsonModal').classList.add('hidden');
+    }
+
+    function applyJsonModal() {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonModalTextarea').value);
+        state.project = parsed;
+        renderAll();
+        closeJsonModal();
+      } catch (err) {
+        alert('Invalid JSON: ' + err.message);
+      }
+    }
+
+    async function saveProjectJson() {
+      const path = prompt('Enter filename to save JSON:', `${state.project.project_name || 'project'}.json`);
+      if (!path) return;
+      try {
+        const res = await fetch('/api/project/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, data: state.project })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`Project successfully saved to ${path}!`);
+          await loadProjectList();
+        }
+      } catch (err) {
+        alert('Save error: ' + err.message);
+      }
+    }
+
+    // Start on page load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
