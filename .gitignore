@@ -45,6 +45,8 @@ assets/audios/
 assets/datasets/
 assets/config.json
 .applio-update/
+outputs/
+test/
 
 # Temporary / OS / IDE files
 *.log

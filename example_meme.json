@@ -1,0 +1,60 @@
+{
+  "project_name": "test",
+  "output_dir": ".",
+  "combine": true,
+  "pause_between": 0.5,
+  "quality": "standard",
+  "chars": [
+    {
+      "name": "miku",
+      "model": "HatsuneMikuOv2",
+      "pitch": 10,
+      "tts_voice": "en-US-AnaNeural",
+      "speed": "+0%",
+      "influence": 0.75,
+      "volume": 0.0
+    },
+    {
+      "name": "teto",
+      "model": "KasaneTetotalkcvlc1.5_215e_7740s",
+      "pitch": 5,
+      "tts_voice": "en-US-JennyNeural",
+      "speed": "+5%",
+      "influence": 0.75,
+      "volume": 0.0
+    }
+  ],
+  "script": [
+    {
+      "author": "miku",
+      "script": "hello teto",
+      "volume": 0.0,
+      "pause_after": 0.5
+    },
+    {
+      "author": "teto",
+      "script": "hi miku! what are we doing today?",
+      "volume": 1.0,
+      "pause_after": 0.5
+    },
+    {
+      "author": "miku",
+      "script": "we are testing this new meme script!",
+      "pitch": 12,
+      "volume": 2.0,
+      "pause_after": 0.5
+    },
+    {
+      "author": "teto",
+      "script": "can I speak through a telephone filter?",
+      "filter": "telephone",
+      "pause_after": 0.5
+    },
+    {
+      "author": "miku",
+      "script": "yes! anything is possible with this generator!",
+      "pitch": 14,
+      "volume": 2.5
+    }
+  ]
+}
