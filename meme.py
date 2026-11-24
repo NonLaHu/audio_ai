@@ -88,6 +88,77 @@ FX_PRESETS = {
     "muffled": "lowpass=f=800,volume=1.2",
 }
 
+# Emotion acoustic presets (modulates pitch curve, TTS inflection, cadence, and gain)
+EMOTION_PRESETS = {
+    "angry": {
+        "pitch_offset": 2,
+        "speed": "+20%",
+        "tts_pitch": "+30Hz",
+        "volume_gain": 2.5,
+    },
+    "screaming": {
+        "pitch_offset": 3,
+        "speed": "+25%",
+        "tts_pitch": "+45Hz",
+        "volume_gain": 3.5,
+    },
+    "panicked": {
+        "pitch_offset": 3,
+        "speed": "+25%",
+        "tts_pitch": "+40Hz",
+        "volume_gain": 2.5,
+    },
+    "cheerful": {
+        "pitch_offset": 1,
+        "speed": "+12%",
+        "tts_pitch": "+35Hz",
+        "volume_gain": 1.5,
+    },
+    "excited": {
+        "pitch_offset": 2,
+        "speed": "+18%",
+        "tts_pitch": "+40Hz",
+        "volume_gain": 2.0,
+    },
+    "sad": {
+        "pitch_offset": -2,
+        "speed": "-20%",
+        "tts_pitch": "-30Hz",
+        "volume_gain": -2.0,
+    },
+    "depressed": {
+        "pitch_offset": -3,
+        "speed": "-25%",
+        "tts_pitch": "-35Hz",
+        "volume_gain": -3.0,
+    },
+    "deadpan": {
+        "pitch_offset": -2,
+        "speed": "-5%",
+        "tts_pitch": "-20Hz",
+        "volume_gain": 0.0,
+    },
+    "bored": {
+        "pitch_offset": -2,
+        "speed": "-10%",
+        "tts_pitch": "-25Hz",
+        "volume_gain": -1.0,
+    },
+    "whisper": {
+        "pitch_offset": 0,
+        "speed": "-10%",
+        "tts_pitch": "-10Hz",
+        "volume_gain": -5.0,
+        "filter": "whisper",
+    },
+    "annoyed": {
+        "pitch_offset": 1,
+        "speed": "+10%",
+        "tts_pitch": "+15Hz",
+        "volume_gain": 1.5,
+    },
+}
+
 
 def is_japanese_text(text: str) -> bool:
     """Checks whether the text contains Japanese characters (Hiragana, Katakana, Kanji)."""
@@ -427,7 +498,7 @@ class MemePipeline:
         return self.voice_converter
 
     def resolve_char_config(self, author_name: str, line_data: dict) -> dict:
-        """Merges character default settings with line-level overrides."""
+        """Merges character default settings with line-level overrides and emotion presets."""
         author_key = author_name.lower().strip()
         char_cfg = self.chars.get(author_key, {})
 
@@ -444,6 +515,20 @@ class MemePipeline:
         sfx = line_data.get("sfx", line_data.get("sound_effect", None))
         sfx_pos = line_data.get("sfx_position", "after")
         pause_after = float(line_data.get("pause_after", self.pause_between))
+
+        # Apply emotion preset if specified
+        emotion = line_data.get("emotion", char_cfg.get("emotion", "")).lower().strip()
+        if emotion in EMOTION_PRESETS:
+            ep = EMOTION_PRESETS[emotion]
+            pitch += ep.get("pitch_offset", 0)
+            if "speed" not in line_data and "rate" not in line_data and "speed" not in char_cfg:
+                speed = ep.get("speed", speed)
+            if "tts_pitch" not in line_data and "tts_pitch" not in char_cfg:
+                tts_pitch = ep.get("tts_pitch", tts_pitch)
+            if "volume" not in line_data and "gain" not in line_data:
+                volume += ep.get("volume_gain", 0.0)
+            if not fx_filter and "filter" in ep:
+                fx_filter = ep.get("filter")
 
         # Determine TTS voice
         tts_voice = line_data.get("tts_voice", line_data.get("voice", char_cfg.get("tts_voice", char_cfg.get("voice"))))
@@ -474,6 +559,7 @@ class MemePipeline:
             "sfx": sfx,
             "sfx_position": sfx_pos,
             "pause_after": pause_after,
+            "emotion": emotion,
         }
 
     def process(self):
@@ -524,9 +610,10 @@ class MemePipeline:
 
                 final_mp3_path = os.path.join(self.project_dir, filename)
 
+                emo_str = f" [Emotion: {cfg['emotion']}]" if cfg.get("emotion") else ""
                 print(f"\n[{idx:02d}/{len(self.script):02d}] {author}: \"{text}\"")
                 print(f"      -> Output file: {filename}")
-                print(f"      -> Voice: {cfg['tts_voice']} | Model: {Path(cfg['model_path']).stem if cfg['model_path'] else 'TTS Direct'} (pitch={cfg['pitch']:+d})")
+                print(f"      -> Voice: {cfg['tts_voice']} | Model: {Path(cfg['model_path']).stem if cfg['model_path'] else 'TTS Direct'} (pitch={cfg['pitch']:+d}){emo_str}")
 
                 # 2. Edge-TTS Synthesis
                 raw_tts_file = os.path.join(temp_dir, f"line_{idx:02d}_raw.mp3")
