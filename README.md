@@ -1,101 +1,95 @@
-<h1 align="center">
-  <a href="https://applio.org" target="_blank"><img src="https://github.com/IAHispano/Applio/assets/133521603/78e975d8-b07f-47ba-ab23-5a31592f322a" alt="Applio"></a>
-</h1>
+# audio_ai
 
-<p align="center">
-    <img alt="Contributors" src="https://img.shields.io/github/contributors/iahispano/applio?style=for-the-badge&color=FFFFFF" />
-    <img alt="Release" src="https://img.shields.io/github/release/iahispano/applio?style=for-the-badge&color=FFFFFF" />
-    <img alt="Stars" src="https://img.shields.io/github/stars/iahispano/applio?style=for-the-badge&color=FFFFFF" />
-    <img alt="Fork" src="https://img.shields.io/github/forks/iahispano/applio?style=for-the-badge&color=FFFFFF" />
-    <img alt="Issues" src="https://img.shields.io/github/issues/iahispano/applio?style=for-the-badge&color=FFFFFF" />
-</p>
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white&style=flat-square)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Web%20Studio-009688?logo=fastapi&logoColor=white&style=flat-square)](https://fastapi.tiangolo.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-<p align="center">A simple, high-quality voice conversion tool, focused on ease of use and performance.</p>
+A local AI voice conversion (RVC) and audio production toolkit built on top of **[Applio](https://github.com/IAHispano/Applio)**, adding an interactive web studio for dialogue/meme production, a JSON-driven batch dialogue generator, and an automated AI cover song pipeline.
 
-<p align="center">
-  <a href="https://applio.org" target="_blank">🌐 Website</a>
-  •
-  <a href="https://docs.applio.org" target="_blank">📚 Documentation</a>
-  •
-  <a href="https://discord.gg/wY7gmqTyEV" target="_blank">☎️ Discord</a>
-</p>
+---
 
-<p align="center">
-  <a href="https://github.com/IAHispano/Applio-Plugins" target="_blank">🛒 Plugins</a>
-  •
-  <a href="https://huggingface.co/IAHispano/Applio/tree/main/Compiled" target="_blank">📦 Compiled</a>
-  •
-  <a href="https://applio.org/playground" target="_blank">🎮 Playground</a>
-  •
-  <a href="https://colab.research.google.com/github/iahispano/applio/blob/main/assets/Applio.ipynb" target="_blank">🔎 Google Colab (UI)</a>
-  •
-  <a href="https://colab.research.google.com/github/iahispano/applio/blob/main/assets/Applio_NoUI.ipynb" target="_blank">🔎 Google Colab (No UI)</a>
-</p>
+## Custom Tools Included
 
-> [!NOTE]  
-> Applio will no longer receive frequent updates. Going forward, development will focus mainly on security patches, dependency updates, and occasional feature improvements. This is because the project is already stable and mature with limited room for further improvements.
+### 1. Meme Audio Studio (`meme_studio.py` / `./meme-studio`)
+An interactive **FastAPI** web GUI for producing multi-character meme and dialogue audio:
+- **Per-line input modes:** Synthesize with Edge-TTS, record directly from a desktop or mobile microphone (with SSL support and native mobile fallback), or upload existing audio clips.
+- **Instant RVC conversion:** Convert individual dialogue lines using local RVC character models with real-time preview playback.
+- **Master track assembly:** Stitch all lines into a final audio track with configurable pauses and optional background music.
+- **Studio UX:** Responsive Claymorphism interface with 3 themes, PNG character avatars, folder explorer, test audio library, and live JSON import/export.
 
-## Introduction
+```bash
+./meme-studio
+# or
+python3 meme_studio.py --host 0.0.0.0 --port 5050
+```
 
-Applio is a powerful voice conversion tool focused on simplicity, quality, and performance. Whether you're an artist, developer, or researcher, Applio offers a straightforward platform for high-quality voice transformations. Its flexible design allows for customization through plugins and configurations, catering to a wide range of projects.
+### 2. JSON Dialogue & Meme Generator (`meme.py` / `./meme`)
+Scriptable CLI pipeline that turns a JSON dialogue file (see `example_meme.json`) into voiced character clips and a stitched master MP3:
+- Synthesizes lines via **Edge-TTS** and converts voices via **RVC**.
+- Applies per-line gain, audio filters (telephone, radio, reverb), and sound effects.
+- Exports per-line MP3s plus a combined `<project_name>_full.mp3`.
 
-## Terms of Use and Commercial Usage
+```bash
+./meme --init my_project.json
+./meme --list-models
+./meme --list-voices
+./meme my_project.json
+```
 
-Using Applio responsibly is essential.
+### 3. Automated AI Cover Song Generator (`make_cover.py` / `./make-cover.sh`)
+End-to-end CLI pipeline for generating AI voice covers:
+- Separates vocals and instrumentals using **UVR5 MDX-Net**.
+- Applies **RVC** voice conversion with configurable pitch shift, index rate, and volume envelope.
+- Mixes and balances vocals with instrumental volume and EQ controls, with automatic LAME VBR MP3 compression (`--quality default|compact|high`) and intermediate WAV stem cleanup (`--clean-stems`).
 
-- Users must respect copyrights, intellectual property, and privacy rights.
-- Applio is intended for lawful and ethical purposes, including personal, academic, and investigative projects.
-- Commercial usage is permitted, provided users adhere to legal and ethical guidelines, secure appropriate rights and permissions, and comply with the [MIT license](./LICENSE).
+```bash
+python3 make_cover.py --list-models
+python3 make_cover.py -s "song.mp3" -m <model_name> -p 0
+```
 
-The source code and model weights in this repository are licensed under the permissive [MIT license](./LICENSE), allowing modification, redistribution, and commercial use.
+### 4. Applio Web UI (`app.py`)
+Includes the full **Applio** Gradio Web UI for RVC inference, model training, voice blending, and TensorBoard monitoring.
 
-However, if you choose to use this official version of Applio (as provided in this repository, without significant modification), you must also comply with our [Terms of Use](./TERMS_OF_USE.md). These terms apply to our integrations, configurations, and default project behavior, and are intended to ensure responsible and ethical use without limiting their use in any way.
+```bash
+# Linux / macOS
+./run-install.sh
+./run-applio.sh
 
-For commercial use, we recommend contacting us at [support@applio.org](mailto:support@applio.org) to ensure your usage aligns with ethical standards. All audio generated with Applio must comply with applicable copyright laws. If you find Applio helpful, consider supporting its development [through a donation](https://ko-fi.com/iahispano) or [on Patreon](https://www.patreon.com/iahispano).
+# Windows
+run-install.bat
+run-applio.bat
+```
 
-By using the official version of Applio, you accept full responsibility for complying with both the MIT license and our Terms of Use. Applio and its contributors are not liable for misuse. For full legal details, see the [Terms of Use](./TERMS_OF_USE.md).
+---
 
-## Getting Started
+## Docker Support
 
-### 1. Installation
+Both CPU (`Dockerfile`) and CUDA GPU (`Dockerfile_cuda`) containers are provided along with `docker-compose.yaml`:
 
-Run the installation script based on your operating system:
+```bash
+docker compose up --build
+```
 
-- **Windows:** Double-click `run-install.bat`.
-- **Linux/macOS:** Execute `run-install.sh`.
+---
 
-### 2. Running Applio
+## Project Layout
 
-Start Applio using:
+```text
+audio_ai/
+├── meme_studio.py / meme-studio   # Interactive FastAPI Meme Audio Studio
+├── meme.py / meme                 # JSON-driven Edge-TTS + RVC dialogue CLI
+├── make_cover.py / make-cover.sh  # Automated UVR5 + RVC AI cover song CLI
+├── split-audio.sh                 # Audio splitting helper
+├── app.py / core.py               # Applio Gradio Web UI & core engine
+├── rvc/                           # RVC inference & training modules
+├── tabs/                          # Gradio UI tabs
+├── web/                           # Frontend assets for Meme Audio Studio
+└── assets/                        # Avatars, i18n, configs, notebooks
+```
 
-- **Windows:** Double-click `run-applio.bat`.
-- **Linux/macOS:** Run `run-applio.sh`.
+---
 
-This launches the Gradio interface in your default browser.
+## Credits & License
 
-For compiled Windows releases, close Applio and run `run-updater.bat` to install
-the latest release while preserving models, logs, audio, presets and settings.
-Older builds can add the updater once by extracting `ApplioUpdater.zip` from
-the GitHub release assets into their existing folder.
-
-### 3. Optional: TensorBoard Monitoring
-
-To monitor training or visualize data:
-
-- **Windows:** Run `run-tensorboard.bat`.
-- **Linux/macOS:** Run `run-tensorboard.sh`.
-
-For more detailed instructions, visit the [documentation](https://docs.applio.org).
-
-## References
-
-Applio is made possible thanks to these projects and their references:
-
-- [gradio-screen-recorder](https://huggingface.co/spaces/gstaff/gradio-screen-recorder) by gstaff
-- [rvc-cli](https://github.com/blaisewf/rvc-cli) by blaisewf
-
-### Contributors
-
-<a href="https://github.com/IAHispano/Applio/graphs/contributors" target="_blank">
-  <img src="https://contrib.rocks/image?repo=IAHispano/Applio" />
-</a>
+- Built on top of **[Applio](https://github.com/IAHispano/Applio)** by **AI Hispano** (and upstream references `rvc-cli` and `gradio-screen-recorder`).
+- Licensed under the [MIT License](LICENSE). See [TERMS_OF_USE.md](TERMS_OF_USE.md) for responsible usage guidelines.
