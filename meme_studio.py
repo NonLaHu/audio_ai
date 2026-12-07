@@ -84,12 +84,18 @@ POPULAR_VOICES = [
 MODEL_ALIASES = {
     "miku": "HatsuneMikuOv2",
     "hatsunemiku": "HatsuneMikuOv2",
-    "teto": "KasaneTetotalkcvlc1.5_215e_7740s",
-    "kasaneteto": "KasaneTetotalkcvlc1.5_215e_7740s",
+    "teto": "KasaneTeto",
+    "kasaneteto": "KasaneTeto",
     "fubuki": "ShirakamiFubuki",
     "pekora": "pekora",
     "corpse": "CorpseHusband",
     "corpsehusband": "CorpseHusband",
+    "mj": "MJTIIRehearsals",
+    "rehearsal": "MJTIIRehearsals",
+    "shampoo": "Shampoo",
+    "me": "my-voice",
+    "my-voice": "my-voice",
+    "myvoice": "my-voice",
 }
 
 

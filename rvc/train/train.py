@@ -11,6 +11,7 @@ if sys.platform == "darwin":
 
 os.environ["USE_LIBUV"] = "0" if sys.platform == "win32" else "1"
 import datetime
+import gc
 import glob
 import json
 from collections import deque
@@ -763,7 +764,7 @@ def train_and_evaluate(
                     y_d_hat_r, y_d_hat_g, _, _ = net_d(wave, y_hat.detach())
                 loss_disc, _, _ = discriminator_loss(y_d_hat_r, y_d_hat_g)
                 # Discriminator backward and update
-                optim_d.zero_grad()
+                optim_d.zero_grad(set_to_none=True)
                 if train_dtype == torch.float16:
                     scaler.scale(loss_disc).backward()
                     scaler.unscale_(optim_d)
@@ -817,7 +818,7 @@ def train_and_evaluate(
                     "value": loss_gen_all.item(),
                     "epoch": epoch,
                 }
-            optim_g.zero_grad()
+            optim_g.zero_grad(set_to_none=True)
             if train_dtype == torch.float16:
                 scaler.scale(loss_gen_all).backward()
                 scaler.unscale_(optim_g)
@@ -920,17 +921,18 @@ def train_and_evaluate(
         )
 
         lr = optim_g.param_groups[0]["lr"]
+        last_loss_gen_all = float(loss_gen_all.item())
 
         scalar_dict = {
-            "loss/g/total": loss_gen_all,
-            "loss/d/adv": loss_disc,
+            "loss/g/total": last_loss_gen_all,
+            "loss/d/adv": float(loss_disc.item()),
             "learning_rate": lr,
-            "grad/norm_d": grad_norm_d,
-            "grad/norm_g": grad_norm_g,
-            "loss/g/adv": loss_gen,
-            "loss/g/fm": loss_fm,
-            "loss/g/mel": loss_mel,
-            "loss/g/kl": loss_kl,
+            "grad/norm_d": float(grad_norm_d),
+            "grad/norm_g": float(grad_norm_g),
+            "loss/g/adv": float(loss_gen.item()),
+            "loss/g/fm": float(loss_fm.item()),
+            "loss/g/mel": float(loss_mel.item()),
+            "loss/g/kl": float(loss_kl.item()),
         }
 
         image_dict = {
@@ -939,16 +941,46 @@ def train_and_evaluate(
             "all/mel": plot_spectrogram_to_numpy(mel[0].data.cpu().numpy()),
         }
 
+        # Free leftover training-step tensors and gradient buffers before
+        # running validation synthesis / checkpointing (critical on <=4GB GPUs).
+        optim_g.zero_grad(set_to_none=True)
+        optim_d.zero_grad(set_to_none=True)
+        info = phone = phone_lengths = pitch = pitchf = spec = spec_lengths = None
+        wave = wave_lengths = sid = model_output = y_hat = ids_slice = None
+        x_mask = z_mask = z = z_p = m_p = logs_p = m_q = logs_q = None
+        y_d_hat_r = y_d_hat_g = fmap_r = fmap_g = wave_mel = None
+        loss_disc = loss_mel = loss_kl = loss_fm = loss_gen = loss_gen_all = None
+        mel = y_mel = y_hat_mel = None
+        gc.collect()
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
         if epoch % save_every_epoch == 0:
-            with torch.amp.autocast(
-                device_type="cuda", enabled=use_amp, dtype=train_dtype
-            ):
-                with torch.no_grad():
-                    if hasattr(net_g, "module"):
-                        o, *_ = net_g.module.infer(*reference)
-                    else:
-                        o, *_ = net_g.infer(*reference)
-            audio_dict = {f"gen/audio_{global_step:07d}": o[0, :, :]}
+            audio_dict = {}
+            net_g_eval_target = net_g.module if hasattr(net_g, "module") else net_g
+            was_training = net_g_eval_target.training
+            try:
+                net_g_eval_target.eval()
+                with torch.amp.autocast(
+                    device_type="cuda", enabled=use_amp, dtype=train_dtype
+                ):
+                    with torch.no_grad():
+                        o, *_ = net_g_eval_target.infer(*reference)
+                audio_dict = {f"gen/audio_{global_step:07d}": o[0, :, :].detach().cpu()}
+                del o
+            except (torch.OutOfMemoryError, RuntimeError) as err:
+                if "out of memory" in str(err).lower():
+                    print(
+                        f"Warning: Skipping TensorBoard validation audio at epoch {epoch} due to low VRAM.",
+                        flush=True,
+                    )
+                    if device.type == "cuda":
+                        torch.cuda.empty_cache()
+                else:
+                    raise
+            finally:
+                net_g_eval_target.train(was_training)
+
             summarize(
                 writer=writer,
                 global_step=global_step,
@@ -957,6 +989,7 @@ def train_and_evaluate(
                 audios=audio_dict,
                 audio_sample_rate=config.data.sample_rate,
             )
+            del audio_dict
         else:
             summarize(
                 writer=writer,
@@ -1011,7 +1044,7 @@ def train_and_evaluate(
         # Check completion
         if epoch >= custom_total_epoch:
             print(
-                f"Training has been successfully completed with {epoch} epoch, {global_step} steps and {round(loss_gen_all.item(), 3)} loss gen.",
+                f"Training has been successfully completed with {epoch} epoch, {global_step} steps and {round(last_loss_gen_all, 3)} loss gen.",
                 flush=True,
             )
             print(

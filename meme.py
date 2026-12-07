@@ -50,12 +50,18 @@ VOICES_FILE = os.path.join(PROJECT_ROOT, "rvc", "lib", "tools", "tts_voices.json
 MODEL_ALIASES = {
     "miku": "HatsuneMikuOv2",
     "hatsunemiku": "HatsuneMikuOv2",
-    "teto": "KasaneTetotalkcvlc1.5_215e_7740s",
-    "kasaneteto": "KasaneTetotalkcvlc1.5_215e_7740s",
+    "teto": "KasaneTeto",
+    "kasaneteto": "KasaneTeto",
     "fubuki": "ShirakamiFubuki",
     "pekora": "pekora",
     "corpse": "CorpseHusband",
     "corpsehusband": "CorpseHusband",
+    "mj": "MJTIIRehearsals",
+    "rehearsal": "MJTIIRehearsals",
+    "shampoo": "Shampoo",
+    "me": "my-voice",
+    "my-voice": "my-voice",
+    "myvoice": "my-voice",
 }
 
 # Recommended Edge-TTS voices by language/style
@@ -336,7 +342,7 @@ def generate_example_project() -> dict:
             },
             {
                 "name": "teto",
-                "model": "KasaneTetotalkcvlc1.5_215e_7740s",
+                "model": "KasaneTeto",
                 "pitch": 5,
                 "tts_voice": "en-US-JennyNeural",
                 "speed": "+5%",
