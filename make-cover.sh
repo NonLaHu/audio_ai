@@ -32,6 +32,7 @@ fi
 
 if [ -z "$1" ] || [ -z "$2" ]; then
     echo "Usage: $0 <song_file> <model_name> [pitch_shift] [additional_options...]"
+    echo "       $0 -url \"<url>\" <model_name> [pitch_shift] [additional_options...]"
     echo "       $0 --list-models"
     echo "       $0 --compress-all [--quality standard|compact|128k]"
     echo "       $0 --compress <file> [--quality standard|compact|128k]"
@@ -39,7 +40,8 @@ if [ -z "$1" ] || [ -z "$2" ]; then
     echo ""
     echo "Arguments:"
     echo "  song_file        Path to input song (supports '~/Music/...', relative, or assets/audios/)"
-    echo "  model_name       Target character (fubuki, pekora, corpse, miku, or path)"
+    echo "  -url \"<url>\"     Download audio silently into ~/Music as MP3 (via ytdm) and make cover"
+    echo "  model_name       Target character (fubuki, pekora, corpse, miku, ayatsuji, or path)"
     echo "  pitch_shift      (Optional) Semitones: +12 (male->female), -12 (female->male). Default: 0"
     echo ""
     echo "Compression & Storage Options:"
@@ -63,6 +65,7 @@ if [ -z "$1" ] || [ -z "$2" ]; then
     echo "  # Make full cover (automatically compressed with LAME VBR ~6MB and clean WAV stems):"
     echo "  $0 'song.mp3' pekora +0 --clean-stems"
     echo "  $0 'song.mp3' fubuki +12 --quality compact --clean-stems"
+    echo "  $0 -url 'https://www.youtube.com/watch?v=...' ayatsuji +0 --clean-stems"
     echo ""
     echo "  # Recompress all existing covers:"
     echo "  $0 --compress-all"
@@ -74,15 +77,47 @@ if [ -z "$1" ] || [ -z "$2" ]; then
     exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" --list-models
 fi
 
-SONG="${1/#\~/$HOME}"
-MODEL="$2"
-PITCH="${3:-0}"
-shift 3 2>/dev/null || shift $# 2>/dev/null
+URL=""
+SONG=""
+if [ "$1" = "-url" ] || [ "$1" = "--url" ]; then
+    URL="$2"
+    shift 2 2>/dev/null || { echo "Error: -url requires a URL argument." >&2; exit 1; }
+elif [[ "$1" == -url=* ]]; then
+    URL="${1#-url=}"
+    shift 1
+elif [[ "$1" == --url=* ]]; then
+    URL="${1#--url=}"
+    shift 1
+else
+    SONG="${1/#\~/$HOME}"
+    shift 1
+fi
+
+MODEL="${1:-}"
+if [ -z "$MODEL" ]; then
+    echo "Error: model_name is required." >&2
+    exit 1
+fi
+shift 1
+
+PITCH="0"
+if [[ "${1:-}" =~ ^[+-]?[0-9]+$ ]]; then
+    PITCH="$1"
+    shift 1
+fi
 
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" \
-  --song "$SONG" \
-  --model "$MODEL" \
-  --pitch "$PITCH" \
-  "$@"
+if [ -n "$URL" ]; then
+    exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" \
+      --url "$URL" \
+      --model "$MODEL" \
+      --pitch "$PITCH" \
+      "$@"
+else
+    exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/make_cover.py" \
+      --song "$SONG" \
+      --model "$MODEL" \
+      --pitch "$PITCH" \
+      "$@"
+fi

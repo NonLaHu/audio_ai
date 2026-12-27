@@ -280,6 +280,42 @@ def resolve_audio_file(song_input: str):
     raise FileNotFoundError(f"Audio file '{song_input}' not found directly or in assets/audios/.")
 
 
+def download_audio_ytdm(url: str, dest_dir: str = None) -> str:
+    """Download audio silently as MP3 into ~/Music using ytdm (yt-dlp + firefox cookies)."""
+    music_dir = os.path.abspath(os.path.expanduser(dest_dir or "~/Music"))
+    os.makedirs(music_dir, exist_ok=True)
+    cmd = [
+        "yt-dlp",
+        "--cookies-from-browser",
+        "firefox",
+        "--no-playlist",
+        "-x",
+        "--audio-format",
+        "mp3",
+        "--quiet",
+        "--no-warnings",
+        "--no-progress",
+        "--no-simulate",
+        "-P",
+        music_dir,
+        "--print",
+        "after_move:filepath",
+        url,
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        err_msg = (res.stderr or res.stdout or "").strip()
+        raise RuntimeError(f"ytdm download failed for '{url}': {err_msg}")
+
+    lines = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+    if not lines:
+        raise RuntimeError(f"ytdm finished without returning downloaded filepath for '{url}'.")
+    downloaded_path = lines[-1]
+    if not os.path.isfile(downloaded_path):
+        raise FileNotFoundError(f"Downloaded MP3 not found at '{downloaded_path}'.")
+    return os.path.abspath(downloaded_path)
+
+
 def separate_audio_subprocess(input_path: str, output_dir: str, model_name: str):
     """
     Runs audio separation in an isolated subprocess to guarantee 100% VRAM release
@@ -644,6 +680,9 @@ Examples:
         "-s", "--song", default=None, help="Path to original song file (or filename in assets/audios/)"
     )
     parser.add_argument(
+        "--url", default=None, help="Download audio silently as MP3 into ~/Music via ytdm (yt-dlp) and make cover"
+    )
+    parser.add_argument(
         "-m", "--model", default=None, help="RVC model name (e.g. 'fubuki', 'pekora', 'corpse', 'miku') or path to .pth"
     )
     parser.add_argument(
@@ -721,7 +760,16 @@ Examples:
         "--skip-separation", action="store_true", help="Skip UVR separation if vocals and instrumental already exist in output folder"
     )
 
-    args = parser.parse_args()
+    # Normalize single-dash -url / -url=... into --url before argparse
+    norm_argv = []
+    for tok in sys.argv[1:]:
+        if tok == "-url":
+            norm_argv.append("--url")
+        elif tok.startswith("-url="):
+            norm_argv.append("--url=" + tok[5:])
+        else:
+            norm_argv.append(tok)
+    args = parser.parse_args(norm_argv)
 
     # Handle model listing request
     if args.list_models:
@@ -750,7 +798,7 @@ Examples:
         return
 
     # Check required arguments
-    if not args.song or not args.model:
+    if (not args.song and not args.url) or not args.model:
         parser.print_help()
         print("\n")
         print_available_models()
@@ -770,16 +818,20 @@ Examples:
     inst_bass_db = parse_level_or_db(args.inst_low, 0.0, inst_eq_presets)
     inst_treble_db = parse_level_or_db(args.inst_high, 0.0, inst_eq_presets)
 
-    # 1. Resolve Song Path
-    song_path = resolve_audio_file(args.song)
+    # 1. Resolve Model first (fail fast before any download)
+    pth_path, index_path = resolve_model(args.model)
+    model_name = Path(pth_path).stem
+
+    # 2. Resolve Song Path (download silently into ~/Music via ytdm if --url is given)
+    if args.url:
+        print(f"[*] Downloading audio silently into ~/Music via ytdm...", flush=True)
+        song_path = download_audio_ytdm(args.url)
+    else:
+        song_path = resolve_audio_file(args.song)
     song_stem = Path(song_path).stem
     print("=" * 65)
     print("  AI Cover Song Pipeline")
     print(f"  Input Song:     {song_path}")
-
-    # 2. Resolve Model
-    pth_path, index_path = resolve_model(args.model)
-    model_name = Path(pth_path).stem
     print(f"  Target Voice:   {model_name}")
     print(f"  Model File:     {pth_path}")
     print(f"  Index File:     {index_path if index_path else '(None)'}")
