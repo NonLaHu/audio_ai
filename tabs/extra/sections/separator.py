@@ -110,7 +110,9 @@ def run_separation(
         instrumental_path = None
 
         for fname in output_files:
-            full_path = os.path.join(AUDIO_DIR, fname) if not os.path.isabs(fname) else fname
+            full_path = (
+                os.path.join(AUDIO_DIR, fname) if not os.path.isabs(fname) else fname
+            )
             lower = fname.lower()
             if "vocal" in lower:
                 vocals_path = full_path
@@ -173,7 +175,9 @@ def separator_tab():
             uvr_models = get_available_uvr_models()
             model_dropdown = gr.Dropdown(
                 label=i18n("Separation Model (UVR5 / MDX-Net)"),
-                info=i18n("UVR-MDX-NET-Inst_HQ_3 produces clean vocals & high-fidelity instrumentals."),
+                info=i18n(
+                    "UVR-MDX-NET-Inst_HQ_3 produces clean vocals & high-fidelity instrumentals."
+                ),
                 choices=uvr_models,
                 value=uvr_models[0] if uvr_models else DEFAULT_MODEL,
                 interactive=True,
@@ -204,7 +208,9 @@ def separator_tab():
             label=i18n("Separation Status"),
             interactive=False,
             lines=4,
-            placeholder=i18n("Status and saved file paths will appear here after separation..."),
+            placeholder=i18n(
+                "Status and saved file paths will appear here after separation..."
+            ),
         )
 
         with gr.Row():

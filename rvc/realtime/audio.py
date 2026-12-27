@@ -392,12 +392,12 @@ class Audio:
             input_device_id
         ), self.get_output_audio_device(output_device_id)
         input_channels, output_channels = (
-            min(input_audio_device.max_input_channels, 2)
-            if input_audio_device
-            else 1,
-            min(output_audio_device.max_output_channels, 2)
-            if output_audio_device
-            else 2,
+            min(input_audio_device.max_input_channels, 2) if input_audio_device else 1,
+            (
+                min(output_audio_device.max_output_channels, 2)
+                if output_audio_device
+                else 2
+            ),
         )
 
         (

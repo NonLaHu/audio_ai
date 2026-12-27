@@ -72,7 +72,11 @@ def get_available_models():
     if os.path.isdir(LOGS_DIR):
         for root, dirs, files in os.walk(LOGS_DIR):
             for f in files:
-                if f.endswith(".pth") and not f.startswith("G_") and not f.startswith("D_"):
+                if (
+                    f.endswith(".pth")
+                    and not f.startswith("G_")
+                    and not f.startswith("D_")
+                ):
                     full_pth = os.path.join(root, f)
                     model_name = os.path.splitext(f)[0]
                     folder_name = os.path.basename(root)
@@ -82,14 +86,16 @@ def get_available_models():
                             index_file = idx
                             break
                     size_mb = os.path.getsize(full_pth) / (1024 * 1024)
-                    models.append({
-                        "name": model_name,
-                        "folder": folder_name,
-                        "pth_path": full_pth,
-                        "size_mb": size_mb,
-                        "has_index": index_file is not None,
-                        "index_file": index_file or "(None)",
-                    })
+                    models.append(
+                        {
+                            "name": model_name,
+                            "folder": folder_name,
+                            "pth_path": full_pth,
+                            "size_mb": size_mb,
+                            "has_index": index_file is not None,
+                            "index_file": index_file or "(None)",
+                        }
+                    )
     models.sort(key=lambda x: x["name"].lower())
     return models
 
@@ -120,7 +126,11 @@ def print_available_models():
         for f in sorted(os.listdir(UVR_MODELS_DIR)):
             if f.endswith((".onnx", ".ckpt", ".pth")):
                 sz = os.path.getsize(os.path.join(UVR_MODELS_DIR, f)) / (1024 * 1024)
-                desc = "(Default: Best Vocals & Instrumental)" if "Inst_HQ" in f else "(Specialized Acapella Vocal Isolation)" if "Kim" in f else ""
+                desc = (
+                    "(Default: Best Vocals & Instrumental)"
+                    if "Inst_HQ" in f
+                    else "(Specialized Acapella Vocal Isolation)" if "Kim" in f else ""
+                )
                 sep_models.append((f, sz, desc))
 
     if sep_models:
@@ -130,9 +140,9 @@ def print_available_models():
             print(f"  {i:<3} {sm:<34} {sz:>5.1f} MB   {desc}")
     print("=" * 82)
     print("  Usage Examples:")
-    print("    ./make-cover.sh \"song.mp3\" pekora")
-    print("    ./make-cover.sh \"song.mp3\" fubuki +12")
-    print("    ./make-cover.sh \"song.mp3\" corpse -12")
+    print('    ./make-cover.sh "song.mp3" pekora')
+    print('    ./make-cover.sh "song.mp3" fubuki +12')
+    print('    ./make-cover.sh "song.mp3" corpse -12')
     print("=" * 82)
 
 
@@ -226,7 +236,11 @@ def resolve_model(query: str):
     if os.path.isdir(LOGS_DIR):
         for root, dirs, files in os.walk(LOGS_DIR):
             for f in files:
-                if f.endswith(".pth") and not f.startswith("G_") and not f.startswith("D_"):
+                if (
+                    f.endswith(".pth")
+                    and not f.startswith("G_")
+                    and not f.startswith("D_")
+                ):
                     full_pth = os.path.join(root, f)
                     available_models.append((f, root, full_pth))
 
@@ -274,10 +288,14 @@ def resolve_audio_file(song_input: str):
     # Search case-insensitively in assets/audios/
     if os.path.isdir(AUDIO_DIR):
         for f in os.listdir(AUDIO_DIR):
-            if clean_input.lower() in f.lower() and os.path.isfile(os.path.join(AUDIO_DIR, f)):
+            if clean_input.lower() in f.lower() and os.path.isfile(
+                os.path.join(AUDIO_DIR, f)
+            ):
                 return os.path.join(AUDIO_DIR, f)
 
-    raise FileNotFoundError(f"Audio file '{song_input}' not found directly or in assets/audios/.")
+    raise FileNotFoundError(
+        f"Audio file '{song_input}' not found directly or in assets/audios/."
+    )
 
 
 def download_audio_ytdm(url: str, dest_dir: str = None) -> str:
@@ -309,7 +327,9 @@ def download_audio_ytdm(url: str, dest_dir: str = None) -> str:
 
     lines = [line.strip() for line in res.stdout.splitlines() if line.strip()]
     if not lines:
-        raise RuntimeError(f"ytdm finished without returning downloaded filepath for '{url}'.")
+        raise RuntimeError(
+            f"ytdm finished without returning downloaded filepath for '{url}'."
+        )
     downloaded_path = lines[-1]
     if not os.path.isfile(downloaded_path):
         raise FileNotFoundError(f"Downloaded MP3 not found at '{downloaded_path}'.")
@@ -339,7 +359,9 @@ print("__OUTPUTS_END__")
 """
     result = subprocess.run([python_exe, "-c", code], capture_output=True, text=True)
     if result.returncode != 0:
-        raise RuntimeError(f"Audio separation failed:\n{result.stderr}\n{result.stdout}")
+        raise RuntimeError(
+            f"Audio separation failed:\n{result.stderr}\n{result.stdout}"
+        )
 
     stdout = result.stdout
     if "__OUTPUTS_START__" not in stdout or "__OUTPUTS_END__" not in stdout:
@@ -398,7 +420,9 @@ def convert_voice(
         torch.cuda.empty_cache()
 
 
-def apply_audio_eq(audio_path: str, bass_db: float = 0.0, treble_db: float = 0.0) -> str:
+def apply_audio_eq(
+    audio_path: str, bass_db: float = 0.0, treble_db: float = 0.0
+) -> str:
     """Applies bass and treble shelf EQ via ffmpeg."""
     if abs(bass_db) < 0.1 and abs(treble_db) < 0.1:
         return audio_path
@@ -409,11 +433,15 @@ def apply_audio_eq(audio_path: str, bass_db: float = 0.0, treble_db: float = 0.0
     if abs(treble_db) >= 0.1:
         filters.append(f"treble=g={treble_db:+.1f}")
 
-    out_path = audio_path.rsplit(".", 1)[0] + f"_eq_b{bass_db:+.1f}_t{treble_db:+.1f}.wav"
+    out_path = (
+        audio_path.rsplit(".", 1)[0] + f"_eq_b{bass_db:+.1f}_t{treble_db:+.1f}.wav"
+    )
     cmd = ["ffmpeg", "-y", "-i", audio_path, "-af", ",".join(filters), out_path]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
-        print(f"Warning: EQ filter failed ({res.stderr.strip()}), using original instrumental.")
+        print(
+            f"Warning: EQ filter failed ({res.stderr.strip()}), using original instrumental."
+        )
         return audio_path
     return out_path
 
@@ -468,7 +496,9 @@ def export_audio(
         segment.export(output_path, format=fmt)
 
 
-def compress_mp3_file(filepath: str, quality: str = "standard", backup: bool = False) -> tuple[float, float]:
+def compress_mp3_file(
+    filepath: str, quality: str = "standard", backup: bool = False
+) -> tuple[float, float]:
     """
     Compresses an audio file to MP3 using LAME VBR / CBR via FFmpeg.
     Returns (orig_size_mb, new_size_mb).
@@ -544,7 +574,9 @@ def compress_all_covers(target_dir: str = AUDIO_DIR, quality: str = "standard"):
             total_new += new_mb
             saved_pct = (1.0 - (new_mb / orig_mb)) * 100.0 if orig_mb > 0 else 0
             disp_name = fname if len(fname) <= 37 else fname[:34] + "..."
-            print(f"  {disp_name:<38} {orig_mb:>5.2f} MB   {new_mb:>5.2f} MB   -{saved_pct:>4.1f}%")
+            print(
+                f"  {disp_name:<38} {orig_mb:>5.2f} MB   {new_mb:>5.2f} MB   -{saved_pct:>4.1f}%"
+            )
         except Exception as e:
             print(f"  {fname:<38} ERROR: {e}")
 
@@ -565,7 +597,9 @@ def clean_all_stems(target_dir: str = AUDIO_DIR):
 
     wav_stems = []
     for f in os.listdir(target_dir):
-        if f.endswith(".wav") and ("(Vocals)" in f or "(Instrumental)" in f or "_Vocals_" in f):
+        if f.endswith(".wav") and (
+            "(Vocals)" in f or "(Instrumental)" in f or "_Vocals_" in f
+        ):
             wav_stems.append(os.path.join(target_dir, f))
 
     if not wav_stems:
@@ -577,7 +611,9 @@ def clean_all_stems(target_dir: str = AUDIO_DIR):
 
     print("=" * 72)
     print(f"  CLEAN INTERMEDIATE WAV STEMS")
-    print(f"  Found {len(wav_stems)} stem files totaling {total_mb:.1f} MB ({total_mb/1024:.2f} GB)")
+    print(
+        f"  Found {len(wav_stems)} stem files totaling {total_mb:.1f} MB ({total_mb/1024:.2f} GB)"
+    )
     print("=" * 72)
     for p in sorted(wav_stems):
         sz = os.path.getsize(p) / (1024 * 1024)
@@ -609,7 +645,9 @@ def mix_audio(
     from pydub import AudioSegment
 
     # Apply EQ to instrumental if requested
-    filtered_inst_path = apply_audio_eq(instrumental_path, bass_db=inst_bass_db, treble_db=inst_treble_db)
+    filtered_inst_path = apply_audio_eq(
+        instrumental_path, bass_db=inst_bass_db, treble_db=inst_treble_db
+    )
 
     vocals = AudioSegment.from_file(converted_vocals_path)
     instrumental = AudioSegment.from_file(filtered_inst_path)
@@ -632,7 +670,9 @@ def mix_audio(
     target_channels = max(vocals.channels, instrumental.channels)
 
     vocals = vocals.set_frame_rate(target_sample_rate).set_channels(target_channels)
-    instrumental = instrumental.set_frame_rate(target_sample_rate).set_channels(target_channels)
+    instrumental = instrumental.set_frame_rate(target_sample_rate).set_channels(
+        target_channels
+    )
 
     # Prevent truncation: pad base to maximum length of either track
     total_duration = max(len(vocals), len(instrumental))
@@ -640,7 +680,9 @@ def mix_audio(
     master = master.overlay(instrumental).overlay(vocals)
 
     os.makedirs(os.path.dirname(final_output_path), exist_ok=True)
-    export_audio(master, final_output_path, export_format=export_format, bitrate=bitrate)
+    export_audio(
+        master, final_output_path, export_format=export_format, bitrate=bitrate
+    )
     return final_output_path
 
 
@@ -672,92 +714,155 @@ Examples:
 
     # Model Listing Option
     parser.add_argument(
-        "-l", "--list-models", "--list", action="store_true",
-        help="List all available character voice models and exit."
+        "-l",
+        "--list-models",
+        "--list",
+        action="store_true",
+        help="List all available character voice models and exit.",
     )
 
     parser.add_argument(
-        "-s", "--song", default=None, help="Path to original song file (or filename in assets/audios/)"
+        "-s",
+        "--song",
+        default=None,
+        help="Path to original song file (or filename in assets/audios/)",
     )
     parser.add_argument(
-        "--url", default=None, help="Download audio silently as MP3 into ~/Music via ytdm (yt-dlp) and make cover"
+        "--url",
+        default=None,
+        help="Download audio silently as MP3 into ~/Music via ytdm (yt-dlp) and make cover",
     )
     parser.add_argument(
-        "-m", "--model", default=None, help="RVC model name (e.g. 'fubuki', 'pekora', 'corpse', 'miku') or path to .pth"
+        "-m",
+        "--model",
+        default=None,
+        help="RVC model name (e.g. 'fubuki', 'pekora', 'corpse', 'miku') or path to .pth",
     )
     parser.add_argument(
-        "-p", "--pitch", type=int, default=0, help="Pitch shift in semitones (-24 to +24). Default: 0 (+12 for male->female, -12 for female->male)"
+        "-p",
+        "--pitch",
+        type=int,
+        default=0,
+        help="Pitch shift in semitones (-24 to +24). Default: 0 (+12 for male->female, -12 for female->male)",
     )
 
     # Vocal / Model Influence
     parser.add_argument(
-        "--only-vocals", "--vocal-only", "-vo", action="store_true",
-        help="Only convert the vocals (Acapella output). Skips mixing with the instrumental."
+        "--only-vocals",
+        "--vocal-only",
+        "-vo",
+        action="store_true",
+        help="Only convert the vocals (Acapella output). Skips mixing with the instrumental.",
     )
     parser.add_argument(
-        "--influence", "-inf", "--index-rate", dest="influence", default="0.75",
-        help="Target voice timbre/accent influence: 'low' (0.35), 'mid'/'normal' (0.75), 'high' (1.0), or float 0.0-1.0. Default: 0.75"
+        "--influence",
+        "-inf",
+        "--index-rate",
+        dest="influence",
+        default="0.75",
+        help="Target voice timbre/accent influence: 'low' (0.35), 'mid'/'normal' (0.75), 'high' (1.0), or float 0.0-1.0. Default: 0.75",
     )
     parser.add_argument(
-        "--volume-envelope", "-ve", default="1.0",
-        help="Original vocal dynamics envelope influence: 'low' (0.25), 'mid' (0.65), 'high' (1.0), or float 0.0-1.0. Default: 1.0"
+        "--volume-envelope",
+        "-ve",
+        default="1.0",
+        help="Original vocal dynamics envelope influence: 'low' (0.25), 'mid' (0.65), 'high' (1.0), or float 0.0-1.0. Default: 1.0",
     )
 
     # Instrumental Level and Tone (Low, High, EQ)
     parser.add_argument(
-        "--inst-level", "--inst-volume", default="normal",
-        help="Instrumental volume level: 'low' (-6dB, vocals prominent), 'normal'/'mid' (0dB), 'high' (+3dB), or numeric dB (e.g. -4.0). Default: normal"
+        "--inst-level",
+        "--inst-volume",
+        default="normal",
+        help="Instrumental volume level: 'low' (-6dB, vocals prominent), 'normal'/'mid' (0dB), 'high' (+3dB), or numeric dB (e.g. -4.0). Default: normal",
     )
     parser.add_argument(
-        "--inst-low", "--inst-bass", dest="inst_low", default="normal",
-        help="Instrumental low/bass EQ: 'low' (-5dB cut, removes mud so vocals pop), 'normal' (0dB flat), 'high' (+5dB boost), or numeric dB. Default: normal"
+        "--inst-low",
+        "--inst-bass",
+        dest="inst_low",
+        default="normal",
+        help="Instrumental low/bass EQ: 'low' (-5dB cut, removes mud so vocals pop), 'normal' (0dB flat), 'high' (+5dB boost), or numeric dB. Default: normal",
     )
     parser.add_argument(
-        "--inst-high", "--inst-treble", dest="inst_high", default="normal",
-        help="Instrumental high/treble EQ: 'low' (-5dB cut, softer cymbals), 'normal' (0dB flat), 'high' (+5dB boost, bright air), or numeric dB. Default: normal"
+        "--inst-high",
+        "--inst-treble",
+        dest="inst_high",
+        default="normal",
+        help="Instrumental high/treble EQ: 'low' (-5dB cut, softer cymbals), 'normal' (0dB flat), 'high' (+5dB boost, bright air), or numeric dB. Default: normal",
     )
 
     # Additional Controls
     parser.add_argument(
-        "-vg", "--vocal-gain", type=float, default=1.0, help="Extra vocal volume gain in dB. Default: +1.0 dB"
+        "-vg",
+        "--vocal-gain",
+        type=float,
+        default=1.0,
+        help="Extra vocal volume gain in dB. Default: +1.0 dB",
     )
     parser.add_argument(
-        "-ig", "--inst-gain", type=float, default=0.0, help="Extra instrumental gain in dB. Default: 0.0 dB"
+        "-ig",
+        "--inst-gain",
+        type=float,
+        default=0.0,
+        help="Extra instrumental gain in dB. Default: 0.0 dB",
     )
     parser.add_argument(
-        "-f0", "--f0-method", default="rmvpe", choices=["rmvpe", "fcpe", "crepe"], help="Pitch extraction method. Default: rmvpe"
+        "-f0",
+        "--f0-method",
+        default="rmvpe",
+        choices=["rmvpe", "fcpe", "crepe"],
+        help="Pitch extraction method. Default: rmvpe",
     )
     parser.add_argument(
-        "--sep-model", default="UVR-MDX-NET-Inst_HQ_3.onnx", help="UVR separation model filename. Default: UVR-MDX-NET-Inst_HQ_3.onnx"
+        "--sep-model",
+        default="UVR-MDX-NET-Inst_HQ_3.onnx",
+        help="UVR separation model filename. Default: UVR-MDX-NET-Inst_HQ_3.onnx",
     )
     parser.add_argument(
-        "-o", "--output-dir", default=AUDIO_DIR, help="Directory to save output files. Default: assets/audios/"
+        "-o",
+        "--output-dir",
+        default=AUDIO_DIR,
+        help="Directory to save output files. Default: assets/audios/",
     )
     parser.add_argument(
-        "--format", default="mp3", choices=["mp3", "wav", "flac"], help="Output format of the final cover song. Default: mp3"
+        "--format",
+        default="mp3",
+        choices=["mp3", "wav", "flac"],
+        help="Output format of the final cover song. Default: mp3",
     )
     parser.add_argument(
-        "-b", "--bitrate", "--quality", default="standard",
-        help="MP3 compression preset or bitrate: 'standard' (LAME VBR V2, ~190 kbps, ~50%% size reduction), 'compact' (LAME VBR V4, ~150 kbps, ~60%% size reduction), 'high'/'320k' (CBR 320 kbps), or explicit bitrate ('128k', '192k', '256k'). Default: standard"
+        "-b",
+        "--bitrate",
+        "--quality",
+        default="standard",
+        help="MP3 compression preset or bitrate: 'standard' (LAME VBR V2, ~190 kbps, ~50%% size reduction), 'compact' (LAME VBR V4, ~150 kbps, ~60%% size reduction), 'high'/'320k' (CBR 320 kbps), or explicit bitrate ('128k', '192k', '256k'). Default: standard",
     )
     parser.add_argument(
-        "--clean-stems", action="store_true",
-        help="Automatically delete intermediate heavy uncompressed WAV stems after cover creation to save disk space (~140MB/song)."
+        "--clean-stems",
+        action="store_true",
+        help="Automatically delete intermediate heavy uncompressed WAV stems after cover creation to save disk space (~140MB/song).",
     )
     parser.add_argument(
-        "--clean-all-stems", action="store_true",
-        help="Clean all leftover intermediate WAV stem files in assets/audios/ and exit (frees 1+ GB)."
+        "--clean-all-stems",
+        action="store_true",
+        help="Clean all leftover intermediate WAV stem files in assets/audios/ and exit (frees 1+ GB).",
     )
     parser.add_argument(
-        "--compress", nargs="?", const="", default=None,
-        help="Compress an existing audio file using target quality (e.g. --compress path/to/song.mp3 --quality compact)."
+        "--compress",
+        nargs="?",
+        const="",
+        default=None,
+        help="Compress an existing audio file using target quality (e.g. --compress path/to/song.mp3 --quality compact).",
     )
     parser.add_argument(
-        "--compress-all", action="store_true",
-        help="Compress all existing MP3 files in assets/audios/ using target quality and exit."
+        "--compress-all",
+        action="store_true",
+        help="Compress all existing MP3 files in assets/audios/ using target quality and exit.",
     )
     parser.add_argument(
-        "--skip-separation", action="store_true", help="Skip UVR separation if vocals and instrumental already exist in output folder"
+        "--skip-separation",
+        action="store_true",
+        help="Skip UVR separation if vocals and instrumental already exist in output folder",
     )
 
     # Normalize single-dash -url / -url=... into --url before argparse
@@ -790,11 +895,15 @@ Examples:
     if args.compress is not None:
         target = args.compress if args.compress else args.song
         if not target:
-            print("Error: Please provide a file to compress with --compress <filepath>.")
+            print(
+                "Error: Please provide a file to compress with --compress <filepath>."
+            )
             sys.exit(1)
         orig_mb, new_mb = compress_mp3_file(target, quality=args.bitrate)
         pct = (1.0 - (new_mb / orig_mb)) * 100.0 if orig_mb > 0 else 0
-        print(f"[+] Compressed {target}: {orig_mb:.2f} MB -> {new_mb:.2f} MB (-{pct:.1f}%)")
+        print(
+            f"[+] Compressed {target}: {orig_mb:.2f} MB -> {new_mb:.2f} MB (-{pct:.1f}%)"
+        )
         return
 
     # Check required arguments
@@ -809,8 +918,23 @@ Examples:
     volume_envelope = parse_volume_envelope(args.volume_envelope, 1.0)
 
     # Parse instrumental level & EQ
-    inst_level_presets = {"low": -6.0, "quiet": -6.0, "mid": 0.0, "normal": 0.0, "medium": 0.0, "high": 3.0, "loud": 3.0}
-    inst_eq_presets = {"low": -5.0, "cut": -5.0, "mid": 0.0, "normal": 0.0, "high": 5.0, "boost": 5.0}
+    inst_level_presets = {
+        "low": -6.0,
+        "quiet": -6.0,
+        "mid": 0.0,
+        "normal": 0.0,
+        "medium": 0.0,
+        "high": 3.0,
+        "loud": 3.0,
+    }
+    inst_eq_presets = {
+        "low": -5.0,
+        "cut": -5.0,
+        "mid": 0.0,
+        "normal": 0.0,
+        "high": 5.0,
+        "boost": 5.0,
+    }
 
     base_inst_gain = parse_level_or_db(args.inst_level, 0.0, inst_level_presets)
     total_inst_gain = base_inst_gain + args.inst_gain
@@ -840,7 +964,9 @@ Examples:
     print(f"  Volume Envelope: {volume_envelope:.2f} ({args.volume_envelope})")
     print(f"  Output Format:  {args.format.upper()} (bitrate/quality: {args.bitrate})")
     if args.clean_stems:
-        print(f"  Stem Cleanup:   Enabled (deleting intermediate WAV stems after export)")
+        print(
+            f"  Stem Cleanup:   Enabled (deleting intermediate WAV stems after export)"
+        )
 
     if args.only_vocals:
         print(f"  Output Mode:    ONLY VOCAL CONVERSION (Acapella)")
@@ -856,10 +982,18 @@ Examples:
 
     # Step 1: Separation
     print("\n[Step 1/3] Splitting song into Vocals and Instrumental (UVR5)...")
-    expected_vocals = os.path.join(args.output_dir, f"{song_stem}_(Vocals)_{Path(args.sep_model).stem}.wav")
-    expected_inst = os.path.join(args.output_dir, f"{song_stem}_(Instrumental)_{Path(args.sep_model).stem}.wav")
+    expected_vocals = os.path.join(
+        args.output_dir, f"{song_stem}_(Vocals)_{Path(args.sep_model).stem}.wav"
+    )
+    expected_inst = os.path.join(
+        args.output_dir, f"{song_stem}_(Instrumental)_{Path(args.sep_model).stem}.wav"
+    )
 
-    if args.skip_separation and os.path.isfile(expected_vocals) and os.path.isfile(expected_inst):
+    if (
+        args.skip_separation
+        and os.path.isfile(expected_vocals)
+        and os.path.isfile(expected_inst)
+    ):
         print(f"  [*] Reusing existing stems (skip-separation enabled):")
         vocals_file = expected_vocals
         inst_file = expected_inst
@@ -874,7 +1008,9 @@ Examples:
     print(f"  -> Isolated Instrumental: {inst_file}")
 
     # Step 2: Voice Conversion
-    print(f"\n[Step 2/3] Converting Vocals to '{model_name}' (pitch={args.pitch:+d}, influence={index_rate:.2f})...")
+    print(
+        f"\n[Step 2/3] Converting Vocals to '{model_name}' (pitch={args.pitch:+d}, influence={index_rate:.2f})..."
+    )
     c_start = time.time()
     converted_vocals = os.path.join(
         args.output_dir, f"{song_stem}_(Vocals)_{model_name}_p{args.pitch:+d}.wav"
@@ -899,8 +1035,11 @@ Examples:
         )
         if args.format.lower() != "wav":
             from pydub import AudioSegment
+
             v_seg = AudioSegment.from_file(converted_vocals)
-            export_audio(v_seg, final_vocal_file, export_format=args.format, bitrate=args.bitrate)
+            export_audio(
+                v_seg, final_vocal_file, export_format=args.format, bitrate=args.bitrate
+            )
         else:
             final_vocal_file = converted_vocals
 
@@ -914,20 +1053,30 @@ Examples:
         if args.clean_stems:
             print("\n[*] Cleaning intermediate stem WAV files (--clean-stems)...")
             cleaned_bytes = 0
-            stems_to_clean = [f for f in [converted_vocals, vocals_file, inst_file] if f and os.path.isfile(f) and f != final_vocal_file]
+            stems_to_clean = [
+                f
+                for f in [converted_vocals, vocals_file, inst_file]
+                if f and os.path.isfile(f) and f != final_vocal_file
+            ]
             for s_file in stems_to_clean:
                 try:
                     sz = os.path.getsize(s_file)
                     os.remove(s_file)
                     cleaned_bytes += sz
-                    print(f"  [-] Deleted: {os.path.basename(s_file)} ({sz / (1024*1024):.1f} MB)")
+                    print(
+                        f"  [-] Deleted: {os.path.basename(s_file)} ({sz / (1024*1024):.1f} MB)"
+                    )
                 except OSError as e:
                     print(f"  [!] Could not delete {s_file}: {e}")
-            print(f"  [+] Cleaned {cleaned_bytes / (1024*1024):.1f} MB of intermediate audio stems.")
+            print(
+                f"  [+] Cleaned {cleaned_bytes / (1024*1024):.1f} MB of intermediate audio stems."
+            )
         return
 
     # Step 3: Mixing
-    print(f"\n[Step 3/3] Mixing converted vocals + instrumental (inst_level={total_inst_gain:+0.1f}dB, bass={inst_bass_db:+0.1f}dB, treble={inst_treble_db:+0.1f}dB)...")
+    print(
+        f"\n[Step 3/3] Mixing converted vocals + instrumental (inst_level={total_inst_gain:+0.1f}dB, bass={inst_bass_db:+0.1f}dB, treble={inst_treble_db:+0.1f}dB)..."
+    )
     m_start = time.time()
     final_cover_file = os.path.join(
         args.output_dir, f"{song_stem}_Cover_{model_name}.{args.format}"
@@ -955,16 +1104,24 @@ Examples:
     if args.clean_stems:
         print("\n[*] Cleaning intermediate stem WAV files (--clean-stems)...")
         cleaned_bytes = 0
-        stems_to_clean = [f for f in [converted_vocals, vocals_file, inst_file] if f and os.path.isfile(f) and f != final_cover_file]
+        stems_to_clean = [
+            f
+            for f in [converted_vocals, vocals_file, inst_file]
+            if f and os.path.isfile(f) and f != final_cover_file
+        ]
         for s_file in stems_to_clean:
             try:
                 sz = os.path.getsize(s_file)
                 os.remove(s_file)
                 cleaned_bytes += sz
-                print(f"  [-] Deleted: {os.path.basename(s_file)} ({sz / (1024*1024):.1f} MB)")
+                print(
+                    f"  [-] Deleted: {os.path.basename(s_file)} ({sz / (1024*1024):.1f} MB)"
+                )
             except OSError as e:
                 print(f"  [!] Could not delete {s_file}: {e}")
-        print(f"  [+] Cleaned {cleaned_bytes / (1024*1024):.1f} MB of intermediate audio stems.")
+        print(
+            f"  [+] Cleaned {cleaned_bytes / (1024*1024):.1f} MB of intermediate audio stems."
+        )
 
 
 if __name__ == "__main__":

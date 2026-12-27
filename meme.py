@@ -30,7 +30,7 @@ import argparse
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import edge_tts
 from pydub import AudioSegment
@@ -164,7 +164,11 @@ def resolve_model(query: str) -> Tuple[Optional[str], Optional[str]]:
     if os.path.isdir(LOGS_DIR):
         for root, dirs, files in os.walk(LOGS_DIR):
             for f in files:
-                if f.endswith(".pth") and not f.startswith("G_") and not f.startswith("D_"):
+                if (
+                    f.endswith(".pth")
+                    and not f.startswith("G_")
+                    and not f.startswith("D_")
+                ):
                     full_pth = os.path.join(root, f)
                     available_models.append((f, root, full_pth))
 
@@ -247,7 +251,9 @@ def apply_ffmpeg_fx(audio_path: str, fx_filter: str) -> str:
     return out_path
 
 
-def export_compressed_mp3(audio_seg: AudioSegment, output_path: str, quality: str = "standard"):
+def export_compressed_mp3(
+    audio_seg: AudioSegment, output_path: str, quality: str = "standard"
+):
     """Exports AudioSegment to MP3 with LAME VBR / CBR compression."""
     q = str(quality).lower().strip()
     if q in ("high", "max", "320k", "320"):
@@ -277,7 +283,11 @@ def print_available_models():
     if os.path.isdir(LOGS_DIR):
         for root, dirs, files in os.walk(LOGS_DIR):
             for f in files:
-                if f.endswith(".pth") and not f.startswith("G_") and not f.startswith("D_"):
+                if (
+                    f.endswith(".pth")
+                    and not f.startswith("G_")
+                    and not f.startswith("D_")
+                ):
                     full_pth = os.path.join(root, f)
                     model_name = os.path.splitext(f)[0]
                     folder_name = os.path.basename(root)
@@ -389,29 +399,47 @@ def generate_example_project() -> dict:
 class MemePipeline:
     """Orchestrates Edge-TTS synthesis, RVC voice conversion, audio filtering, and project export."""
 
-    def __init__(self, project_data: dict, force_numbered: bool = False, custom_quality: str = None):
+    def __init__(
+        self,
+        project_data: dict,
+        force_numbered: bool = False,
+        custom_quality: str = None,
+    ):
         self.data = project_data
         self.force_numbered = force_numbered
         self.custom_quality = custom_quality
 
         # Project attributes
-        self.project_name = self.data.get("project_name") or self.data.get("projectName") or "meme_project"
+        self.project_name = (
+            self.data.get("project_name")
+            or self.data.get("projectName")
+            or "meme_project"
+        )
         self.output_base = self.data.get("output_dir", ".")
         self.combine = self.data.get("combine", True)
         self.pause_between = float(self.data.get("pause_between", 0.4))
         self.quality = custom_quality or self.data.get("quality", "standard")
-        self.naming_mode = "numbered" if force_numbered else self.data.get("naming", "snippet")
+        self.naming_mode = (
+            "numbered" if force_numbered else self.data.get("naming", "snippet")
+        )
         self.bgm_path = self.data.get("bgm")
         self.bgm_volume = float(self.data.get("bgm_volume", -18.0))
         self.clean_temp = self.data.get("clean_temp", True)
 
         # Output project folder
-        self.project_dir = os.path.abspath(os.path.join(self.output_base, self.project_name))
+        self.project_dir = os.path.abspath(
+            os.path.join(self.output_base, self.project_name)
+        )
         os.makedirs(self.project_dir, exist_ok=True)
 
         # Parse character profiles
         self.chars: Dict[str, dict] = {}
-        raw_chars = self.data.get("chars") or self.data.get("characters") or self.data.get("actors") or []
+        raw_chars = (
+            self.data.get("chars")
+            or self.data.get("characters")
+            or self.data.get("actors")
+            or []
+        )
         for c in raw_chars:
             name = (c.get("name") or c.get("id") or "").lower().strip()
             if not name:
@@ -419,7 +447,12 @@ class MemePipeline:
             self.chars[name] = c
 
         # Parse script lines
-        self.script: List[dict] = self.data.get("script") or self.data.get("lines") or self.data.get("dialogue") or []
+        self.script: List[dict] = (
+            self.data.get("script")
+            or self.data.get("lines")
+            or self.data.get("dialogue")
+            or []
+        )
         if not self.script:
             raise ValueError("Project JSON contains no 'script' lines.")
 
@@ -429,6 +462,7 @@ class MemePipeline:
         """Initializes and reuses VoiceConverter."""
         if self.voice_converter is None:
             from rvc.infer.infer import VoiceConverter
+
             self.voice_converter = VoiceConverter()
         return self.voice_converter
 
@@ -439,21 +473,42 @@ class MemePipeline:
 
         model_query = line_data.get("model", char_cfg.get("model", author_key))
         pitch = line_data.get("pitch", char_cfg.get("pitch", 0))
-        speed = line_data.get("speed", line_data.get("rate", char_cfg.get("speed", char_cfg.get("tts_rate", "+0%"))))
+        speed = line_data.get(
+            "speed",
+            line_data.get(
+                "rate", char_cfg.get("speed", char_cfg.get("tts_rate", "+0%"))
+            ),
+        )
         tts_pitch = line_data.get("tts_pitch", char_cfg.get("tts_pitch", "+0Hz"))
         tts_vol = line_data.get("tts_volume", char_cfg.get("tts_volume", "+0%"))
-        volume = float(line_data.get("volume", line_data.get("gain", char_cfg.get("volume", 0.0))))
-        influence = float(line_data.get("influence", line_data.get("index_rate", char_cfg.get("influence", 0.75))))
-        vol_envelope = float(line_data.get("volume_envelope", char_cfg.get("volume_envelope", 1.0)))
+        volume = float(
+            line_data.get("volume", line_data.get("gain", char_cfg.get("volume", 0.0)))
+        )
+        influence = float(
+            line_data.get(
+                "influence",
+                line_data.get("index_rate", char_cfg.get("influence", 0.75)),
+            )
+        )
+        vol_envelope = float(
+            line_data.get("volume_envelope", char_cfg.get("volume_envelope", 1.0))
+        )
         f0_method = line_data.get("f0_method", char_cfg.get("f0_method", "rmvpe"))
-        fx_filter = line_data.get("filter", line_data.get("fx", char_cfg.get("filter", None)))
+        fx_filter = line_data.get(
+            "filter", line_data.get("fx", char_cfg.get("filter", None))
+        )
         sfx = line_data.get("sfx", line_data.get("sound_effect", None))
         sfx_pos = line_data.get("sfx_position", "after")
         pause_after = float(line_data.get("pause_after", self.pause_between))
-        audio_file = line_data.get("audio", line_data.get("audio_file", line_data.get("input_audio", None)))
+        audio_file = line_data.get(
+            "audio", line_data.get("audio_file", line_data.get("input_audio", None))
+        )
 
         # Determine TTS voice
-        tts_voice = line_data.get("tts_voice", line_data.get("voice", char_cfg.get("tts_voice", char_cfg.get("voice"))))
+        tts_voice = line_data.get(
+            "tts_voice",
+            line_data.get("voice", char_cfg.get("tts_voice", char_cfg.get("voice"))),
+        )
         if not tts_voice:
             text = line_data.get("script") or line_data.get("text") or ""
             if is_japanese_text(text):
@@ -462,7 +517,9 @@ class MemePipeline:
                 tts_voice = "en-US-AnaNeural"
 
         # Resolve RVC model
-        pth_path, index_path = resolve_model(model_query) if model_query else (None, None)
+        pth_path, index_path = (
+            resolve_model(model_query) if model_query else (None, None)
+        )
 
         return {
             "author": author_name,
@@ -505,19 +562,41 @@ class MemePipeline:
 
         try:
             for idx, line in enumerate(self.script, start=1):
-                author = line.get("author") or line.get("char") or line.get("speaker") or line.get("name") or "narrator"
-                text = line.get("script") or line.get("text") or line.get("line") or line.get("content") or ""
+                author = (
+                    line.get("author")
+                    or line.get("char")
+                    or line.get("speaker")
+                    or line.get("name")
+                    or "narrator"
+                )
+                text = (
+                    line.get("script")
+                    or line.get("text")
+                    or line.get("line")
+                    or line.get("content")
+                    or ""
+                )
                 text = text.strip()
-                audio_override = line.get("audio") or line.get("audio_file") or line.get("input_audio")
+                audio_override = (
+                    line.get("audio")
+                    or line.get("audio_file")
+                    or line.get("input_audio")
+                )
 
                 if not text and not audio_override:
-                    print(f"  [Line {idx:02d}] Skipped: Empty text and no audio provided.")
+                    print(
+                        f"  [Line {idx:02d}] Skipped: Empty text and no audio provided."
+                    )
                     continue
 
                 cfg = self.resolve_char_config(author, line)
 
                 # 1. Filename Generation
-                slug_source = text if text else os.path.splitext(os.path.basename(audio_override))[0]
+                slug_source = (
+                    text
+                    if text
+                    else os.path.splitext(os.path.basename(audio_override))[0]
+                )
                 slug = extract_snippet_slug(slug_source, min_len=5, max_len=10)
                 base_slug = f"{author}_{slug}"
 
@@ -534,12 +613,16 @@ class MemePipeline:
                 final_mp3_path = os.path.join(self.project_dir, filename)
 
                 if audio_override:
-                    print(f"\n[{idx:02d}/{len(self.script):02d}] {author} [Audio File]: \"{audio_override}\"")
+                    print(
+                        f'\n[{idx:02d}/{len(self.script):02d}] {author} [Audio File]: "{audio_override}"'
+                    )
                 else:
-                    print(f"\n[{idx:02d}/{len(self.script):02d}] {author}: \"{text}\"")
+                    print(f'\n[{idx:02d}/{len(self.script):02d}] {author}: "{text}"')
 
                 print(f"      -> Output file: {filename}")
-                print(f"      -> Voice: {cfg['tts_voice']} | Model: {Path(cfg['model_path']).stem if cfg['model_path'] else 'TTS Direct'} (pitch={cfg['pitch']:+d})")
+                print(
+                    f"      -> Voice: {cfg['tts_voice']} | Model: {Path(cfg['model_path']).stem if cfg['model_path'] else 'TTS Direct'} (pitch={cfg['pitch']:+d})"
+                )
 
                 # 2. Source Audio: either Audio File Override or Edge-TTS Synthesis
                 if audio_override:
@@ -549,7 +632,9 @@ class MemePipeline:
                         if os.path.isfile(cand):
                             clean_audio = cand
                         else:
-                            raise FileNotFoundError(f"Audio file '{audio_override}' not found.")
+                            raise FileNotFoundError(
+                                f"Audio file '{audio_override}' not found."
+                            )
                     source_audio_file = clean_audio
                 else:
                     raw_tts_file = os.path.join(temp_dir, f"line_{idx:02d}_raw.mp3")
@@ -588,7 +673,9 @@ class MemePipeline:
                 # 4. Audio Filters / FX
                 if cfg["filter"]:
                     print(f"      -> Applying filter preset: '{cfg['filter']}'")
-                    active_audio_path = apply_ffmpeg_fx(active_audio_path, cfg["filter"])
+                    active_audio_path = apply_ffmpeg_fx(
+                        active_audio_path, cfg["filter"]
+                    )
 
                 # 5. Volume & SFX adjustments with Pydub
                 seg = AudioSegment.from_file(active_audio_path)
@@ -608,16 +695,20 @@ class MemePipeline:
                 # 6. Export line MP3
                 export_compressed_mp3(seg, final_mp3_path, quality=self.quality)
                 fsize_kb = os.path.getsize(final_mp3_path) / 1024
-                print(f"      [+] Exported: {filename} ({fsize_kb:.1f} KB, duration: {len(seg)/1000:.2f}s)")
+                print(
+                    f"      [+] Exported: {filename} ({fsize_kb:.1f} KB, duration: {len(seg)/1000:.2f}s)"
+                )
 
-                exported_files.append({
-                    "index": idx,
-                    "author": author,
-                    "text": text,
-                    "filename": filename,
-                    "duration_s": len(seg) / 1000,
-                    "size_kb": fsize_kb,
-                })
+                exported_files.append(
+                    {
+                        "index": idx,
+                        "author": author,
+                        "text": text,
+                        "filename": filename,
+                        "duration_s": len(seg) / 1000,
+                        "size_kb": fsize_kb,
+                    }
+                )
 
                 dialogue_segments.append((seg, cfg["pause_after"]))
 
@@ -631,16 +722,22 @@ class MemePipeline:
                 for seg, pause_after_s in dialogue_segments:
                     master_dialogue += seg
                     if pause_after_s > 0:
-                        master_dialogue += AudioSegment.silent(duration=int(pause_after_s * 1000))
+                        master_dialogue += AudioSegment.silent(
+                            duration=int(pause_after_s * 1000)
+                        )
 
                 # Background Music (BGM) mixing if specified
                 if self.bgm_path and os.path.isfile(self.bgm_path):
-                    print(f"  Mixing background music: {self.bgm_path} (gain: {self.bgm_volume:+.1f} dB)")
+                    print(
+                        f"  Mixing background music: {self.bgm_path} (gain: {self.bgm_volume:+.1f} dB)"
+                    )
                     bgm = AudioSegment.from_file(self.bgm_path)
                     bgm = bgm + self.bgm_volume
 
                     # Standardize format
-                    bgm = bgm.set_frame_rate(master_dialogue.frame_rate).set_channels(master_dialogue.channels)
+                    bgm = bgm.set_frame_rate(master_dialogue.frame_rate).set_channels(
+                        master_dialogue.channels
+                    )
 
                     # Loop or trim BGM to match dialogue length + 1.5s outro
                     target_len = len(master_dialogue) + 1500
@@ -656,9 +753,13 @@ class MemePipeline:
 
                 full_filename = f"{self.project_name}_full.mp3"
                 full_master_file = os.path.join(self.project_dir, full_filename)
-                export_compressed_mp3(master_track, full_master_file, quality=self.quality)
+                export_compressed_mp3(
+                    master_track, full_master_file, quality=self.quality
+                )
                 full_mb = os.path.getsize(full_master_file) / (1024 * 1024)
-                print(f"  [+] Master Audio Exported: {full_filename} ({full_mb:.2f} MB, {len(master_track)/1000:.1f}s)")
+                print(
+                    f"  [+] Master Audio Exported: {full_filename} ({full_mb:.2f} MB, {len(master_track)/1000:.1f}s)"
+                )
 
             # Save a project metadata summary inside the folder
             meta_path = os.path.join(self.project_dir, "project_summary.json")
@@ -724,24 +825,28 @@ Examples:
         help="Path to JSON project file containing project_name, chars, and script.",
     )
     parser.add_argument(
-        "-j", "--json",
+        "-j",
+        "--json",
         dest="json_str",
         default=None,
         help="Raw JSON string directly from CLI or piped input.",
     )
     parser.add_argument(
-        "-n", "--numbered",
+        "-n",
+        "--numbered",
         action="store_true",
         help="Prefix output filenames with line order index (e.g. 01_miku_hello.mp3).",
     )
     parser.add_argument(
-        "-b", "--quality",
+        "-b",
+        "--quality",
         choices=["standard", "compact", "128k", "192k", "320k"],
         default=None,
         help="MP3 compression preset (default: standard ~190k VBR).",
     )
     parser.add_argument(
-        "-o", "--output-dir",
+        "-o",
+        "--output-dir",
         default=None,
         help="Override base directory where project folder is placed.",
     )
@@ -751,17 +856,20 @@ Examples:
         help="Skip generating the combined master conversation track.",
     )
     parser.add_argument(
-        "-l", "--list-models",
+        "-l",
+        "--list-models",
         action="store_true",
         help="List available RVC character voice models.",
     )
     parser.add_argument(
-        "-v", "--list-voices",
+        "-v",
+        "--list-voices",
         action="store_true",
         help="List recommended Edge-TTS voices.",
     )
     parser.add_argument(
-        "-e", "--example",
+        "-e",
+        "--example",
         action="store_true",
         help="Print an annotated example project JSON.",
     )

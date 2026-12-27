@@ -24,7 +24,11 @@ def get_audio_files(audios_dir: str, covers_only: bool = False) -> list[str]:
             continue
         if not name.lower().endswith(AUDIO_EXTS):
             continue
-        if covers_only and "_cover_" not in name.lower() and "_output" not in name.lower():
+        if (
+            covers_only
+            and "_cover_" not in name.lower()
+            and "_output" not in name.lower()
+        ):
             continue
         entries.append(full_path)
     entries.sort(key=lambda p: os.path.basename(p).lower())
@@ -199,17 +203,36 @@ def main() -> int:
     sub.add_parser("list", aliases=["ls"], help="List indexed audio files.")
 
     play_p = sub.add_parser("play", aliases=["p"], help="Play an audio file with mpv.")
-    play_p.add_argument("target", help="1-based index (from 'covers list') or partial name.")
+    play_p.add_argument(
+        "target", help="1-based index (from 'covers list') or partial name."
+    )
 
     path_p = sub.add_parser("path", help="Print the full path of an audio file.")
-    path_p.add_argument("target", help="1-based index (from 'covers list') or partial name.")
+    path_p.add_argument(
+        "target", help="1-based index (from 'covers list') or partial name."
+    )
 
-    rm_p = sub.add_parser("rm", aliases=["del"], help="Remove audio files by index, range (1-4,6), or name.")
-    rm_p.add_argument("targets", nargs="+", help="Indices/ranges (e.g. 1-4,6) or partial names.")
-    rm_p.add_argument("-f", "--force", "-y", "--yes", action="store_true", help="Skip confirmation prompt.")
+    rm_p = sub.add_parser(
+        "rm",
+        aliases=["del"],
+        help="Remove audio files by index, range (1-4,6), or name.",
+    )
+    rm_p.add_argument(
+        "targets", nargs="+", help="Indices/ranges (e.g. 1-4,6) or partial names."
+    )
+    rm_p.add_argument(
+        "-f",
+        "--force",
+        "-y",
+        "--yes",
+        action="store_true",
+        help="Skip confirmation prompt.",
+    )
 
     sub.add_parser("dir", help="Print the audio_ai project directory.")
-    sub.add_parser("cd", help="Change to the audio_ai project directory (via shell function).")
+    sub.add_parser(
+        "cd", help="Change to the audio_ai project directory (via shell function)."
+    )
 
     args = parser.parse_args()
     if args.command in (None, "list", "ls"):
@@ -219,7 +242,9 @@ def main() -> int:
     if args.command == "path":
         return cmd_path(args.dir, args.target, covers_only=args.covers_only)
     if args.command in ("rm", "del"):
-        return cmd_rm(args.dir, args.targets, covers_only=args.covers_only, force=args.force)
+        return cmd_rm(
+            args.dir, args.targets, covers_only=args.covers_only, force=args.force
+        )
     if args.command == "dir":
         print(DEFAULT_PROJECT_DIR)
         return 0

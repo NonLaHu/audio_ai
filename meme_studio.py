@@ -21,12 +21,10 @@ import re
 import time
 import json
 import shutil
-import asyncio
 import argparse
 import tempfile
 import subprocess
-from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Optional
 
 import uvicorn
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Query
@@ -67,10 +65,22 @@ FX_PRESETS = {
 }
 
 POPULAR_VOICES = [
-    {"label": "English (US) Female - Ana (Expressive / Cartoon)", "id": "en-US-AnaNeural"},
-    {"label": "English (US) Female - Jenny (Natural / Soft)", "id": "en-US-JennyNeural"},
-    {"label": "English (US) Female - Aria (Confident / Sassy)", "id": "en-US-AriaNeural"},
-    {"label": "English (US) Male - Christopher (Deep / Narrative)", "id": "en-US-ChristopherNeural"},
+    {
+        "label": "English (US) Female - Ana (Expressive / Cartoon)",
+        "id": "en-US-AnaNeural",
+    },
+    {
+        "label": "English (US) Female - Jenny (Natural / Soft)",
+        "id": "en-US-JennyNeural",
+    },
+    {
+        "label": "English (US) Female - Aria (Confident / Sassy)",
+        "id": "en-US-AriaNeural",
+    },
+    {
+        "label": "English (US) Male - Christopher (Deep / Narrative)",
+        "id": "en-US-ChristopherNeural",
+    },
     {"label": "English (US) Male - Guy (Casual / Friendly)", "id": "en-US-GuyNeural"},
     {"label": "English (US) Male - Eric (Youthful)", "id": "en-US-EricNeural"},
     {"label": "English (US) Multilingual - Ava", "id": "en-US-AvaMultilingualNeural"},
@@ -105,7 +115,11 @@ def get_available_models():
     if os.path.isdir(LOGS_DIR):
         for root, dirs, files in os.walk(LOGS_DIR):
             for f in files:
-                if f.endswith(".pth") and not f.startswith("G_") and not f.startswith("D_"):
+                if (
+                    f.endswith(".pth")
+                    and not f.startswith("G_")
+                    and not f.startswith("D_")
+                ):
                     full_pth = os.path.join(root, f)
                     model_name = os.path.splitext(f)[0]
                     folder_name = os.path.basename(root)
@@ -114,13 +128,17 @@ def get_available_models():
                         if idx.endswith(".index") and "trained" not in idx:
                             index_file = os.path.join(root, idx)
                             break
-                    models.append({
-                        "name": model_name,
-                        "folder": folder_name,
-                        "pth_path": full_pth,
-                        "index_path": index_file,
-                        "size_mb": round(os.path.getsize(full_pth) / (1024 * 1024), 1),
-                    })
+                    models.append(
+                        {
+                            "name": model_name,
+                            "folder": folder_name,
+                            "pth_path": full_pth,
+                            "index_path": index_file,
+                            "size_mb": round(
+                                os.path.getsize(full_pth) / (1024 * 1024), 1
+                            ),
+                        }
+                    )
     models.sort(key=lambda x: x["name"].lower())
     return models
 
@@ -145,7 +163,11 @@ def resolve_model(query: str):
         return pth, idx_p
 
     for m in get_available_models():
-        if query_lower == m["name"].lower() or query_lower == m["folder"].lower() or query_lower in m["name"].lower():
+        if (
+            query_lower == m["name"].lower()
+            or query_lower == m["folder"].lower()
+            or query_lower in m["name"].lower()
+        ):
             return m["pth_path"], m["index_path"]
     return None, None
 
@@ -191,12 +213,16 @@ def export_mp3(segment: AudioSegment, output_path: str, quality: str = "standard
     if q in ("high", "320k", "320"):
         segment.export(output_path, format="mp3", bitrate="320k")
     elif q in ("compact", "small", "v4"):
-        segment.export(output_path, format="mp3", parameters=["-q:a", "4", "-joint_stereo", "1"])
+        segment.export(
+            output_path, format="mp3", parameters=["-q:a", "4", "-joint_stereo", "1"]
+        )
     elif q in ("128k", "128"):
         segment.export(output_path, format="mp3", bitrate="128k")
     else:
         # standard
-        segment.export(output_path, format="mp3", parameters=["-q:a", "2", "-joint_stereo", "1"])
+        segment.export(
+            output_path, format="mp3", parameters=["-q:a", "2", "-joint_stereo", "1"]
+        )
 
 
 # Singleton VoiceConverter
@@ -207,12 +233,15 @@ def get_converter():
     global _converter
     if _converter is None:
         from rvc.infer.infer import VoiceConverter
+
         _converter = VoiceConverter()
     return _converter
 
 
 # Initialize FastAPI App
-app = FastAPI(title="Meme Studio", description="Interactive Meme & Dialogue Audio Studio")
+app = FastAPI(
+    title="Meme Studio", description="Interactive Meme & Dialogue Audio Studio"
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -248,7 +277,14 @@ async def list_projects():
     # Current directory
     for f in os.listdir(PROJECT_ROOT):
         if f.endswith(".json") and f not in ("package.json", "tsconfig.json"):
-            found.append({"name": f, "path": os.path.relpath(os.path.join(PROJECT_ROOT, f), PROJECT_ROOT)})
+            found.append(
+                {
+                    "name": f,
+                    "path": os.path.relpath(
+                        os.path.join(PROJECT_ROOT, f), PROJECT_ROOT
+                    ),
+                }
+            )
     # jsons directory
     jsons_dir = os.path.join(PROJECT_ROOT, "jsons")
     if os.path.isdir(jsons_dir):
@@ -300,17 +336,23 @@ async def get_scripts_tree(q: Optional[str] = Query(None)):
             rel_p = os.path.relpath(full_path, PROJECT_ROOT)
             with open(full_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            chars = [c.get("name") for c in data.get("chars", []) if isinstance(c, dict) and c.get("name")]
+            chars = [
+                c.get("name")
+                for c in data.get("chars", [])
+                if isinstance(c, dict) and c.get("name")
+            ]
             lines_count = len(data.get("script", []))
             project_name = data.get("project_name") or os.path.basename(full_path)
             stat = os.stat(full_path)
 
             if q:
                 query = q.lower()
-                matches = (query in os.path.basename(full_path).lower() or
-                           query in folder_name.lower() or
-                           query in project_name.lower() or
-                           any(query in str(c).lower() for c in chars))
+                matches = (
+                    query in os.path.basename(full_path).lower()
+                    or query in folder_name.lower()
+                    or query in project_name.lower()
+                    or any(query in str(c).lower() for c in chars)
+                )
                 if not matches:
                     return None
 
@@ -321,7 +363,7 @@ async def get_scripts_tree(q: Optional[str] = Query(None)):
                 "lines_count": lines_count,
                 "chars": chars,
                 "modified": int(stat.st_mtime),
-                "size_kb": round(stat.st_size / 1024.0, 1)
+                "size_kb": round(stat.st_size / 1024.0, 1),
             }
         except Exception:
             return None
@@ -352,7 +394,7 @@ async def get_scripts_tree(q: Optional[str] = Query(None)):
                 result["folders"][folder_key] = {
                     "folder": folder_key,
                     "rel_folder": rel_folder if rel_folder != "." else "root",
-                    "files": folder_items
+                    "files": folder_items,
                 }
 
     return result
@@ -371,10 +413,9 @@ async def get_avatar(file: str = Query("default.png")):
 
 @app.post("/api/upload/avatar")
 async def upload_avatar(
-    avatar: UploadFile = File(...),
-    char_name: str = Form("character")
+    avatar: UploadFile = File(...), char_name: str = Form("character")
 ):
-    safe_name = re.sub(r'[^a-zA-Z0-9_\-]', '_', char_name.lower())
+    safe_name = re.sub(r"[^a-zA-Z0-9_\-]", "_", char_name.lower())
     timestamp = int(time.time())
     ext = os.path.splitext(avatar.filename)[1].lower()
     if ext not in (".png", ".jpg", ".jpeg", ".webp"):
@@ -388,6 +429,7 @@ async def upload_avatar(
     if ext != ".png":
         try:
             from PIL import Image
+
             png_dest = os.path.join(AVATARS_DIR, f"{safe_name}_{timestamp}.png")
             im = Image.open(dest).convert("RGBA")
             im.save(png_dest, "PNG")
@@ -402,7 +444,7 @@ async def upload_avatar(
     return {
         "success": True,
         "filename": filename,
-        "avatar_url": f"/api/avatar?file={filename}"
+        "avatar_url": f"/api/avatar?file={filename}",
     }
 
 
@@ -436,55 +478,77 @@ async def get_audio_library():
                         if f.endswith("_full.mp3"):
                             full_mp3_path = f_path
                         else:
-                            clips.append({
-                                "filename": f,
-                                "path": rel_f,
-                                "url": f"/api/audio/file?path={rel_f}",
-                                "size_kb": round(os.path.getsize(f_path) / 1024.0, 1)
-                            })
+                            clips.append(
+                                {
+                                    "filename": f,
+                                    "path": rel_f,
+                                    "url": f"/api/audio/file?path={rel_f}",
+                                    "size_kb": round(
+                                        os.path.getsize(f_path) / 1024.0, 1
+                                    ),
+                                }
+                            )
 
-                if not full_mp3_path and os.path.isfile(os.path.join(entry_path, f"{proj_name}.mp3")):
+                if not full_mp3_path and os.path.isfile(
+                    os.path.join(entry_path, f"{proj_name}.mp3")
+                ):
                     full_mp3_path = os.path.join(entry_path, f"{proj_name}.mp3")
 
                 stat = os.stat(entry_path)
                 full_stat = os.stat(full_mp3_path) if full_mp3_path else None
 
-                library.append({
-                    "project_name": summary_data.get("project_name") or proj_name,
-                    "folder": os.path.relpath(entry_path, PROJECT_ROOT),
-                    "modified": int(full_stat.st_mtime if full_stat else stat.st_mtime),
-                    "created_at": summary_data.get("created_at") or "",
-                    "quality": summary_data.get("quality") or "standard",
-                    "total_lines": summary_data.get("total_lines") or len(clips),
-                    "full_mp3": {
-                        "filename": os.path.basename(full_mp3_path),
-                        "path": os.path.relpath(full_mp3_path, PROJECT_ROOT),
-                        "url": f"/api/audio/file?path={os.path.relpath(full_mp3_path, PROJECT_ROOT)}",
-                        "size_mb": round(os.path.getsize(full_mp3_path) / (1024.0 * 1024.0), 2),
-                    } if full_mp3_path else None,
-                    "summary_files": summary_data.get("files", []),
-                    "clips": clips
-                })
+                library.append(
+                    {
+                        "project_name": summary_data.get("project_name") or proj_name,
+                        "folder": os.path.relpath(entry_path, PROJECT_ROOT),
+                        "modified": int(
+                            full_stat.st_mtime if full_stat else stat.st_mtime
+                        ),
+                        "created_at": summary_data.get("created_at") or "",
+                        "quality": summary_data.get("quality") or "standard",
+                        "total_lines": summary_data.get("total_lines") or len(clips),
+                        "full_mp3": (
+                            {
+                                "filename": os.path.basename(full_mp3_path),
+                                "path": os.path.relpath(full_mp3_path, PROJECT_ROOT),
+                                "url": f"/api/audio/file?path={os.path.relpath(full_mp3_path, PROJECT_ROOT)}",
+                                "size_mb": round(
+                                    os.path.getsize(full_mp3_path) / (1024.0 * 1024.0),
+                                    2,
+                                ),
+                            }
+                            if full_mp3_path
+                            else None
+                        ),
+                        "summary_files": summary_data.get("files", []),
+                        "clips": clips,
+                    }
+                )
 
         root_test_full = os.path.join(TEST_DIR, "test_full.mp3")
         if os.path.isfile(root_test_full):
             rel_f = os.path.relpath(root_test_full, PROJECT_ROOT)
-            library.insert(0, {
-                "project_name": "test_root",
-                "folder": "test",
-                "modified": int(os.path.getmtime(root_test_full)),
-                "created_at": "",
-                "quality": "standard",
-                "total_lines": 0,
-                "full_mp3": {
-                    "filename": "test_full.mp3",
-                    "path": rel_f,
-                    "url": f"/api/audio/file?path={rel_f}",
-                    "size_mb": round(os.path.getsize(root_test_full) / (1024.0 * 1024.0), 2)
+            library.insert(
+                0,
+                {
+                    "project_name": "test_root",
+                    "folder": "test",
+                    "modified": int(os.path.getmtime(root_test_full)),
+                    "created_at": "",
+                    "quality": "standard",
+                    "total_lines": 0,
+                    "full_mp3": {
+                        "filename": "test_full.mp3",
+                        "path": rel_f,
+                        "url": f"/api/audio/file?path={rel_f}",
+                        "size_mb": round(
+                            os.path.getsize(root_test_full) / (1024.0 * 1024.0), 2
+                        ),
+                    },
+                    "summary_files": [],
+                    "clips": [],
                 },
-                "summary_files": [],
-                "clips": []
-            })
+            )
 
     return {"projects": library}
 
@@ -503,7 +567,9 @@ async def upload_audio_recording(
     os.makedirs(proj_rec_dir, exist_ok=True)
 
     timestamp = int(time.time())
-    raw_path = os.path.join(proj_rec_dir, f"raw_line_{line_index}_{timestamp}_{audio.filename}")
+    raw_path = os.path.join(
+        proj_rec_dir, f"raw_line_{line_index}_{timestamp}_{audio.filename}"
+    )
     with open(raw_path, "wb") as f:
         shutil.copyfileobj(audio.file, f)
 
@@ -572,12 +638,17 @@ async def generate_single_line(payload: dict):
         if mode in ("record", "file") and audio_path_input:
             clean_audio = os.path.abspath(os.path.join(PROJECT_ROOT, audio_path_input))
             if not os.path.isfile(clean_audio):
-                raise HTTPException(status_code=404, detail=f"Recorded/input audio '{audio_path_input}' not found.")
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Recorded/input audio '{audio_path_input}' not found.",
+                )
             source_audio = clean_audio
         else:
             # Mode TTS
             if not text:
-                raise HTTPException(status_code=400, detail="Line text is empty for TTS mode.")
+                raise HTTPException(
+                    status_code=400, detail="Line text is empty for TTS mode."
+                )
             source_audio = os.path.join(temp_dir, f"line_{line_index}_tts.mp3")
 
             # Format rate
@@ -656,7 +727,9 @@ async def generate_full_project(payload: dict):
     dest_dir = os.path.abspath(os.path.join(PROJECT_ROOT, output_dir, project_name))
     os.makedirs(dest_dir, exist_ok=True)
 
-    chars_map = {c["name"].lower().strip(): c for c in data.get("chars", []) if c.get("name")}
+    chars_map = {
+        c["name"].lower().strip(): c for c in data.get("chars", []) if c.get("name")
+    }
     script_lines = data.get("script", [])
 
     generated_lines = []
@@ -673,11 +746,15 @@ async def generate_full_project(payload: dict):
             "author": author,
             "script": line.get("script", ""),
             "mode": line.get("mode", "tts"),
-            "audio_file": line.get("audio") or line.get("audio_file") or line.get("recorded_path"),
+            "audio_file": line.get("audio")
+            or line.get("audio_file")
+            or line.get("recorded_path"),
             "model": line.get("model", char_cfg.get("model", author)),
             "pitch": line.get("pitch", char_cfg.get("pitch", 0)),
             "speed": line.get("speed", char_cfg.get("speed", "+0%")),
-            "tts_voice": line.get("tts_voice", char_cfg.get("tts_voice", "en-US-AnaNeural")),
+            "tts_voice": line.get(
+                "tts_voice", char_cfg.get("tts_voice", "en-US-AnaNeural")
+            ),
             "volume": line.get("volume", char_cfg.get("volume", 0.0)),
             "influence": line.get("influence", char_cfg.get("influence", 0.75)),
             "filter": line.get("filter", char_cfg.get("filter", "none")),
@@ -699,10 +776,14 @@ async def generate_full_project(payload: dict):
             master_dialogue += AudioSegment.silent(duration=int(p_after * 1000))
 
     # BGM mixing
-    if bgm_path and os.path.isfile(os.path.abspath(os.path.join(PROJECT_ROOT, bgm_path))):
+    if bgm_path and os.path.isfile(
+        os.path.abspath(os.path.join(PROJECT_ROOT, bgm_path))
+    ):
         full_bgm_path = os.path.abspath(os.path.join(PROJECT_ROOT, bgm_path))
         bgm = AudioSegment.from_file(full_bgm_path) + bgm_volume
-        bgm = bgm.set_frame_rate(master_dialogue.frame_rate).set_channels(master_dialogue.channels)
+        bgm = bgm.set_frame_rate(master_dialogue.frame_rate).set_channels(
+            master_dialogue.channels
+        )
         target_len = len(master_dialogue) + 1500
         if len(bgm) < target_len:
             bgm = bgm * ((target_len // len(bgm)) + 1)
@@ -740,7 +821,9 @@ async def get_audio_file(path: str = Query(...)):
 def get_lan_ip():
     """Detects local network IP address."""
     try:
-        res = subprocess.run(["ip", "-4", "route", "get", "1.1.1.1"], capture_output=True, text=True)
+        res = subprocess.run(
+            ["ip", "-4", "route", "get", "1.1.1.1"], capture_output=True, text=True
+        )
         for line in res.stdout.splitlines():
             parts = line.split()
             if "src" in parts:
@@ -759,10 +842,20 @@ def ensure_ssl_certs():
     if not (os.path.isfile(cert_path) and os.path.isfile(key_path)):
         print("[SSL] Generating self-signed SSL certificate for mobile HTTPS access...")
         cmd = [
-            "openssl", "req", "-x509", "-newkey", "rsa:2048",
-            "-keyout", key_path, "-out", cert_path,
-            "-days", "365", "-nodes",
-            "-subj", "/CN=MemeStudioLocal"
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-keyout",
+            key_path,
+            "-out",
+            cert_path,
+            "-days",
+            "365",
+            "-nodes",
+            "-subj",
+            "/CN=MemeStudioLocal",
         ]
         subprocess.run(cmd, check=True, capture_output=True)
     return cert_path, key_path
@@ -770,9 +863,20 @@ def ensure_ssl_certs():
 
 def main():
     parser = argparse.ArgumentParser(description="Meme Studio Web GUI")
-    parser.add_argument("--port", type=int, default=5050, help="Port to run web server on (default: 5050)")
-    parser.add_argument("--host", default="0.0.0.0", help="Host address (default: 0.0.0.0)")
-    parser.add_argument("--ssl", action="store_true", help="Enable HTTPS with self-signed SSL for mobile microphone WebRTC")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=5050,
+        help="Port to run web server on (default: 5050)",
+    )
+    parser.add_argument(
+        "--host", default="0.0.0.0", help="Host address (default: 0.0.0.0)"
+    )
+    parser.add_argument(
+        "--ssl",
+        action="store_true",
+        help="Enable HTTPS with self-signed SSL for mobile microphone WebRTC",
+    )
     parser.add_argument("--ssl-cert", default=None, help="Path to SSL certificate file")
     parser.add_argument("--ssl-key", default=None, help="Path to SSL private key file")
     args = parser.parse_args()
@@ -787,9 +891,13 @@ def main():
     print(f"  Phone/LAN:   {protocol}://{lan_ip}:{args.port}")
     if use_ssl:
         print("  [SSL Active] Mobile in-browser microphone (WebRTC) is enabled!")
-        print("  (Accept the self-signed certificate warning once in your phone browser)")
+        print(
+            "  (Accept the self-signed certificate warning once in your phone browser)"
+        )
     else:
-        print("  [HTTP Active] Live browser mic requires HTTPS on mobile. Use --ssl or the")
+        print(
+            "  [HTTP Active] Live browser mic requires HTTPS on mobile. Use --ssl or the"
+        )
         print("  built-in 'Phone Voice App' fallback button.")
     print("=" * 72)
 
@@ -798,7 +906,14 @@ def main():
         key_path = args.ssl_key
         if not cert_path or not key_path:
             cert_path, key_path = ensure_ssl_certs()
-        uvicorn.run(app, host=args.host, port=args.port, ssl_certfile=cert_path, ssl_keyfile=key_path, log_level="info")
+        uvicorn.run(
+            app,
+            host=args.host,
+            port=args.port,
+            ssl_certfile=cert_path,
+            ssl_keyfile=key_path,
+            log_level="info",
+        )
     else:
         uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
